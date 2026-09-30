@@ -11,6 +11,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { I18nProvider } from "@/lib/i18n";
+import { SiteHeader } from "@/components/naat/site-header";
+import { SiteFooter } from "@/components/naat/site-footer";
 
 function NotFoundComponent() {
   return (

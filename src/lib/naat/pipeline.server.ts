@@ -48,7 +48,6 @@ function topic(question: string): string {
   return question
     .replace(/[¿?¡!.]/g, "")
     .trim()
-    .toLowerCase()
     .split(/\s+/)
     .slice(0, 8)
     .join(" ");

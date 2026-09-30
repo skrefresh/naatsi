@@ -1,0 +1,97 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { AnswerView } from "@/components/naat/answer-view";
+import { AnswerSkeleton, ResearchStatus } from "@/components/naat/research-status";
+import { SearchBox } from "@/components/naat/search-box";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
+import { naatSearch } from "@/lib/naat/search.functions";
+
+export const Route = createFileRoute("/buscar")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search["q"] === "string" ? (search["q"] as string).slice(0, 500) : "",
+  }),
+  head: () => ({
+    meta: [
+      { title: "Resultados — Naat.si" },
+      {
+        name: "description",
+        content: "Respuesta Naat con fuentes consultadas y las perspectivas de cada inteligencia artificial.",
+      },
+      { property: "og:title", content: "Resultados — Naat.si" },
+      {
+        property: "og:description",
+        content: "Respuesta Naat con fuentes consultadas y las perspectivas de cada inteligencia artificial.",
+      },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: SearchResults,
+});
+
+function SearchResults() {
+  const { q } = Route.useSearch();
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const search = useServerFn(naatSearch);
+  const [draft, setDraft] = useState(q);
+
+  useEffect(() => setDraft(q), [q]);
+
+  const query = useQuery({
+    queryKey: ["naat-search", q],
+    enabled: q.trim().length >= 3,
+    queryFn: () => search({ data: { question: q.trim() } }),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-8 sm:px-6">
+      <SearchBox
+        value={draft}
+        onChange={setDraft}
+        onSubmit={(question) => navigate({ to: "/buscar", search: { q: question } })}
+        size="sm"
+        busy={query.isFetching}
+      />
+
+      {q.trim().length < 3 && (
+        <p className="mt-6 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          {t("search.empty")}
+        </p>
+      )}
+
+      {query.isPending && q.trim().length >= 3 && (
+        <div className="mt-8">
+          <p className="mb-4 text-sm text-muted-foreground">{t("status.title")}...</p>
+          <ResearchStatus />
+          <AnswerSkeleton />
+        </div>
+      )}
+
+      {query.isError && (
+        <div className="mt-8 rounded-2xl border border-destructive/30 bg-card p-6">
+          <h2 className="font-display text-lg font-bold text-foreground">{t("error.search.title")}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{t("error.search.body")}</p>
+          <Button onClick={() => query.refetch()} className="mt-4 rounded-full px-5">
+            {t("error.retry")}
+          </Button>
+        </div>
+      )}
+
+      {query.data && (
+        <div className="mt-8">
+          <h1 className="font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
+            {query.data.question}
+          </h1>
+          <div className="mt-6">
+            <AnswerView answer={query.data} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

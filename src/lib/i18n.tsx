@@ -1,0 +1,230 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
+export type Locale = "es" | "en";
+
+// Spanish is the primary language. Keys are grouped by surface so a third
+// locale (pt) can be added later by copying the `es` block.
+const dictionary = {
+  es: {
+    "nav.search": "Buscar",
+    "nav.how": "Cómo funciona",
+    "nav.about": "Sobre NAAT",
+    "nav.signin": "Iniciar sesión",
+    "nav.menu": "Menú",
+    "home.headline": "Una pregunta. Todas las inteligencias. Una respuesta.",
+    "home.sub":
+      "Busca, compara y entiende información de múltiples fuentes e inteligencias artificiales en un solo lugar.",
+    "home.examples": "Prueba con una pregunta",
+    "home.trust.sources": "Con fuentes citadas",
+    "home.trust.multi": "Múltiples inteligencias",
+    "home.trust.clear": "Una respuesta clara",
+    "home.tech": "Arquitectura preparada para",
+    "search.placeholder": "¿Qué quieres saber?",
+    "search.button": "Preguntar",
+    "search.voice": "Búsqueda por voz (pronto)",
+    "search.maxlength": "Tu pregunta es demasiado larga. Máximo 500 caracteres.",
+    "search.empty": "Escribe una pregunta para empezar.",
+    "status.title": "NAAT está investigando",
+    "status.step.analyze": "Analizando la pregunta",
+    "status.step.sources": "Buscando fuentes relevantes",
+    "status.step.compare": "Comparando información",
+    "status.step.perspectives": "Analizando diferentes perspectivas",
+    "status.step.answer": "Preparando la respuesta NAAT",
+    "results.answer": "Respuesta NAAT",
+    "results.sources": "Fuentes consultadas",
+    "results.perspectives": "Perspectivas de las inteligencias",
+    "results.how": "¿Cómo llegó NAAT a esta respuesta?",
+    "results.how.text":
+      "NAAT compara información de múltiples fuentes e inteligencias para identificar coincidencias, diferencias y evidencia relevante.",
+    "results.open": "Abrir fuente",
+    "results.agrees": "Coincide en",
+    "results.differs": "Difiere en",
+    "results.demo": "Modo demostración: respuestas de ejemplo mientras conectamos las APIs.",
+    "results.meta.latency": "Tiempo de respuesta",
+    "results.meta.category": "Categoría",
+    "results.meta.complexity": "Complejidad",
+    "agreement.high": "Alta coincidencia",
+    "agreement.partial": "Coincidencia parcial",
+    "agreement.divergent": "Perspectivas diferentes",
+    "feedback.title": "¿Te ayudó esta respuesta?",
+    "feedback.yes": "Sí",
+    "feedback.no": "No",
+    "feedback.prompt": "¿Qué podríamos mejorar?",
+    "feedback.send": "Enviar",
+    "feedback.thanks": "Gracias por ayudarnos a mejorar NAAT.",
+    "error.search.title": "NAAT no pudo completar esta búsqueda.",
+    "error.search.body": "Inténtalo nuevamente en unos segundos.",
+    "error.retry": "Intentar de nuevo",
+    "error.provider": "Una de las inteligencias no está disponible en este momento. NAAT continuará con las fuentes disponibles.",
+    "empty.sources": "No encontramos suficientes fuentes confiables para responder esta pregunta.",
+    "empty.perspectives": "Ninguna inteligencia pudo aportar una perspectiva para esta pregunta.",
+    "how.title": "Cómo funciona NAAT",
+    "how.sub": "Cinco pasos entre tu pregunta y una respuesta que puedes verificar.",
+    "how.1.title": "Pregunta",
+    "how.1.body": "Escribes tu pregunta en lenguaje natural, en español o inglés.",
+    "how.2.title": "Busca",
+    "how.2.body": "NAAT encuentra información relevante y actual en la web.",
+    "how.3.title": "Compara",
+    "how.3.body": "Varias inteligencias artificiales analizan la pregunta y la evidencia.",
+    "how.4.title": "Verifica",
+    "how.4.body": "NAAT identifica coincidencias, diferencias y evidencia de apoyo.",
+    "how.5.title": "Responde",
+    "how.5.body": "Recibes una respuesta clara, con sus fuentes a la vista.",
+    "about.title": "Sobre NAAT",
+    "about.headline": "Una nueva forma de buscar y entender información.",
+    "about.mission.title": "Misión",
+    "about.mission.body":
+      "Hacer que cualquier persona pueda entender un tema complejo en su idioma, con evidencia a la vista y sin depender de una sola fuente.",
+    "about.how.title": "Cómo lo hacemos",
+    "about.how.body":
+      "NAAT combina búsqueda web con el análisis de varias inteligencias artificiales y sintetiza una sola respuesta.",
+    "about.transparency.title": "Transparencia",
+    "about.transparency.body":
+      "Mostramos las fuentes y las perspectivas de cada inteligencia. No asignamos puntajes de verdad ni porcentajes inventados.",
+    "about.sources.title": "Fuentes",
+    "about.sources.body":
+      "Cada respuesta enlaza a las fuentes consultadas para que puedas verificarlas por ti mismo.",
+    "about.perspectives.title": "Perspectivas",
+    "about.perspectives.body":
+      "Cuando las inteligencias no coinciden, lo decimos con claridad en lugar de esconder la diferencia.",
+    "about.future.title": "Visión",
+    "about.future.body":
+      "Empezamos en español para América Latina y España, con la intención de sumar más idiomas, fuentes locales e investigación en profundidad.",
+    "footer.tagline": "Una pregunta. Todas las inteligencias. Una respuesta.",
+    "footer.privacy": "Privacidad",
+    "footer.terms": "Términos",
+    "footer.rights": "Todos los derechos reservados.",
+  },
+  en: {
+    "nav.search": "Search",
+    "nav.how": "How it works",
+    "nav.about": "About NAAT",
+    "nav.signin": "Sign in",
+    "nav.menu": "Menu",
+    "home.headline": "One question. All intelligences. One answer.",
+    "home.sub":
+      "Search, compare and understand information from multiple sources and AI systems in a single place.",
+    "home.examples": "Try a question",
+    "home.trust.sources": "With cited sources",
+    "home.trust.multi": "Multiple intelligences",
+    "home.trust.clear": "One clear answer",
+    "home.tech": "Architecture ready for",
+    "search.placeholder": "What would you like to know?",
+    "search.button": "Ask",
+    "search.voice": "Voice search (coming soon)",
+    "search.maxlength": "Your question is too long. 500 characters maximum.",
+    "search.empty": "Type a question to get started.",
+    "status.title": "NAAT is researching",
+    "status.step.analyze": "Analyzing the question",
+    "status.step.sources": "Finding relevant sources",
+    "status.step.compare": "Comparing information",
+    "status.step.perspectives": "Analyzing different perspectives",
+    "status.step.answer": "Preparing the NAAT answer",
+    "results.answer": "NAAT answer",
+    "results.sources": "Sources consulted",
+    "results.perspectives": "AI perspectives",
+    "results.how": "How did NAAT reach this answer?",
+    "results.how.text":
+      "NAAT compares information from multiple sources and intelligences to identify agreement, differences and relevant evidence.",
+    "results.open": "Open source",
+    "results.agrees": "Agrees on",
+    "results.differs": "Differs on",
+    "results.demo": "Demo mode: example answers while the APIs are being connected.",
+    "results.meta.latency": "Response time",
+    "results.meta.category": "Category",
+    "results.meta.complexity": "Complexity",
+    "agreement.high": "High agreement",
+    "agreement.partial": "Partial agreement",
+    "agreement.divergent": "Differing perspectives",
+    "feedback.title": "Did this answer help you?",
+    "feedback.yes": "Yes",
+    "feedback.no": "No",
+    "feedback.prompt": "What could we improve?",
+    "feedback.send": "Send",
+    "feedback.thanks": "Thanks for helping us improve NAAT.",
+    "error.search.title": "NAAT couldn't complete this search.",
+    "error.search.body": "Please try again in a few seconds.",
+    "error.retry": "Try again",
+    "error.provider": "One of the intelligences is unavailable right now. NAAT will continue with the available sources.",
+    "empty.sources": "We couldn't find enough reliable sources to answer this question.",
+    "empty.perspectives": "No intelligence was able to contribute a perspective for this question.",
+    "how.title": "How NAAT works",
+    "how.sub": "Five steps between your question and an answer you can verify.",
+    "how.1.title": "Ask",
+    "how.1.body": "You write your question in natural language, in Spanish or English.",
+    "how.2.title": "Search",
+    "how.2.body": "NAAT finds relevant, current information on the web.",
+    "how.3.title": "Compare",
+    "how.3.body": "Several AI systems analyze the question and the evidence.",
+    "how.4.title": "Verify",
+    "how.4.body": "NAAT identifies agreement, differences and supporting evidence.",
+    "how.5.title": "Answer",
+    "how.5.body": "You get one clear answer with its sources in plain sight.",
+    "about.title": "About NAAT",
+    "about.headline": "A new way to search and understand information.",
+    "about.mission.title": "Mission",
+    "about.mission.body":
+      "Let anyone understand a complex topic in their own language, with the evidence visible and without depending on a single source.",
+    "about.how.title": "How we do it",
+    "about.how.body":
+      "NAAT combines web search with the analysis of several AI systems and synthesizes a single answer.",
+    "about.transparency.title": "Transparency",
+    "about.transparency.body":
+      "We show the sources and each intelligence's perspective. We don't assign truth scores or invented percentages.",
+    "about.sources.title": "Sources",
+    "about.sources.body": "Every answer links to the sources consulted so you can verify them yourself.",
+    "about.perspectives.title": "Perspectives",
+    "about.perspectives.body":
+      "When the intelligences disagree, we say so clearly instead of hiding the difference.",
+    "about.future.title": "Vision",
+    "about.future.body":
+      "We start in Spanish for Latin America and Spain, intending to add more languages, local sources and deep research.",
+    "footer.tagline": "One question. All intelligences. One answer.",
+    "footer.privacy": "Privacy",
+    "footer.terms": "Terms",
+    "footer.rights": "All rights reserved.",
+  },
+} as const;
+
+export type TranslationKey = keyof (typeof dictionary)["es"];
+
+type I18nValue = {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  t: (key: TranslationKey) => string;
+};
+
+const I18nContext = createContext<I18nValue | null>(null);
+const STORAGE_KEY = "naat.locale";
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>("es");
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored === "es" || stored === "en") setLocaleState(stored);
+  }, []);
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    window.localStorage.setItem(STORAGE_KEY, next);
+    document.documentElement.lang = next;
+  }, []);
+
+  const value = useMemo<I18nValue>(
+    () => ({
+      locale,
+      setLocale,
+      t: (key) => dictionary[locale][key] ?? dictionary.es[key] ?? key,
+    }),
+    [locale, setLocale],
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error("useI18n must be used inside I18nProvider");
+  return ctx;
+}

@@ -43,7 +43,7 @@ export function SearchBox({
     <form onSubmit={handleSubmit} className="w-full">
       <div
         className={cn(
-          "group flex items-center gap-2 rounded-full border border-border bg-card shadow-soft transition-all",
+          "group flex items-center gap-2 rounded-full border border-card/90 bg-card/95 shadow-lift backdrop-blur transition-all",
           "focus-within:border-brand focus-within:shadow-focus",
           large ? "px-4 py-2.5 sm:px-5 sm:py-3" : "px-3 py-2",
         )}
@@ -76,11 +76,11 @@ export function SearchBox({
           type="submit"
           disabled={busy}
           className={cn(
-            "inline-flex shrink-0 items-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground transition-transform hover:scale-[1.02] disabled:opacity-60",
-            large ? "px-4 py-2.5 text-sm sm:px-5" : "px-3 py-2 text-xs",
+            "inline-flex shrink-0 items-center gap-2 rounded-full bg-search-action font-semibold text-search-action-foreground shadow-soft transition-transform hover:scale-[1.02] disabled:opacity-60",
+            large ? "h-11 w-11 justify-center text-sm sm:h-12 sm:w-12" : "px-3 py-2 text-xs",
           )}
         >
-          <span className={large ? "hidden sm:inline" : "hidden md:inline"}>{t("search.button")}</span>
+          <span className={large ? "sr-only" : "hidden md:inline"}>{t("search.button")}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

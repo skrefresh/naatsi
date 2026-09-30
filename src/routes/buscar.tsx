@@ -11,7 +11,7 @@ import { naatSearch } from "@/lib/naat/search.functions";
 
 export const Route = createFileRoute("/buscar")({
   validateSearch: (search: Record<string, unknown>) => ({
-    q: typeof search.q === "string" ? search.q.slice(0, 500) : "",
+    q: typeof search["q"] === "string" ? (search["q"] as string).slice(0, 500) : "",
   }),
   head: () => ({
     meta: [

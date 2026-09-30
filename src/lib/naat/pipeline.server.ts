@@ -124,7 +124,7 @@ function demoAIProvider(id: string, label: string, model: string, variant: 0 | 1
 const braveSearchProvider: SearchProvider = {
   id: "brave",
   label: "Brave Search",
-  async search(question, plan) {
+  async search(question, plan): Promise<NaatSource[]> {
     const key = process.env["BRAVE_SEARCH_API_KEY"];
     if (!key) throw new Error("brave_not_configured");
     const url = new URL("https://api.search.brave.com/res/v1/web/search");

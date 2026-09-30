@@ -37,7 +37,7 @@ export type NaatSource = {
   url: string;
   domain: string;
   snippet: string;
-  publishedAt?: string;
+  publishedAt?: string | undefined;
   rank: number;
   /** True while the pipeline runs in demo mode. */
   demo: boolean;
@@ -61,7 +61,7 @@ export type NaatAnswer = {
   headline: string;
   paragraphs: string[];
   keyPoints: string[];
-  highlight?: string;
+  highlight?: string | undefined;
   agreementLevel: AgreementLevel;
   sources: NaatSource[];
   perspectives: NaatPerspective[];

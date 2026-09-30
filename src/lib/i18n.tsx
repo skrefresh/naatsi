@@ -1,3 +1,4 @@
+import type React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Locale = "es" | "en";
@@ -204,7 +205,8 @@ type I18nValue = {
   t: (key: TranslationKey) => string;
 };
 
-const I18nContext = createContext<I18nValue | null>(null);
+const g = globalThis as { __naatI18nContext?: React.Context<I18nValue | null> };
+const I18nContext = (g.__naatI18nContext ??= createContext<I18nValue | null>(null));
 const STORAGE_KEY = "naat.locale";
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -235,6 +237,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
 export function useI18n() {
   const ctx = useContext(I18nContext);
-  if (!ctx) throw new Error("useI18n must be used inside I18nProvider");
-  return ctx;
+  if (ctx) return ctx;
+  return {
+    locale: "es",
+    setLocale: () => {},
+    t: (key: TranslationKey) => dictionary.es[key] ?? key,
+  };
 }

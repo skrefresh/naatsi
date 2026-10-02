@@ -25,7 +25,7 @@ export function ResearchStatus({ done = false }: { done?: boolean }) {
   }, [done]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
+    <div className="border-y border-border py-5 sm:py-6">
       <p className="font-display text-sm font-semibold tracking-wide text-muted-foreground">
         {t("status.title")}
       </p>
@@ -37,7 +37,7 @@ export function ResearchStatus({ done = false }: { done?: boolean }) {
             <li key={step} className="flex items-center gap-3">
               <span
                 className={cn(
-                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors",
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors",
                   complete && "border-verified bg-verified-soft text-verified",
                   current && "border-brand bg-brand-soft text-brand",
                   !complete && !current && "border-border text-muted-foreground",

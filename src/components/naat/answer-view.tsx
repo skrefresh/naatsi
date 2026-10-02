@@ -12,7 +12,7 @@ function AgreementBadge({ level }: { level: AgreementLevel }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
+        "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold",
         level === "high" && "bg-verified-soft text-verified",
         level === "partial" && "bg-brand-soft text-brand",
         level === "divergent" && "bg-warning-soft text-warning",
@@ -25,7 +25,7 @@ function AgreementBadge({ level }: { level: AgreementLevel }) {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="font-display text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+    <h2 className="font-display text-xs font-bold uppercase text-muted-foreground">
       {children}
     </h2>
   );
@@ -39,13 +39,13 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
   return (
     <div className="space-y-10">
       {answer.metadata.demoMode && (
-        <p className="rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-foreground">
+        <p className="border-l-2 border-warning bg-warning-soft px-4 py-3 text-sm text-foreground">
           {t("results.demo")}
         </p>
       )}
 
       {answer.metadata.providerErrors.some((error) => error.endsWith("_unavailable")) && (
-        <p className="rounded-xl border border-border bg-secondary px-4 py-3 text-sm text-muted-foreground">
+        <p className="border-l-2 border-border bg-secondary px-4 py-3 text-sm text-muted-foreground">
           {t("error.provider")}
         </p>
       )}
@@ -56,7 +56,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
           <SectionTitle>{t("results.answer")}</SectionTitle>
           <AgreementBadge level={answer.agreementLevel} />
         </div>
-        <article className="mt-4 rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-7">
+        <article className="mt-4 border-y border-border py-6 sm:py-8">
           <h3 className="font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
             {answer.headline}
           </h3>
@@ -74,7 +74,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             ))}
           </ul>
           {answer.highlight && (
-            <p className="mt-5 flex gap-2 rounded-xl bg-brand-soft px-4 py-3 text-sm font-medium text-foreground">
+            <p className="mt-5 flex gap-2 border-l-2 border-brand bg-brand-soft px-4 py-3 text-sm font-medium text-foreground">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
               {answer.highlight}
             </p>
@@ -100,14 +100,14 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
       <section>
         <SectionTitle>{t("results.sources")}</SectionTitle>
         {hasSources ? (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 border-t border-border">
             {answer.sources.map((source) => (
               <a
                 key={source.id}
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-lift"
+                className="group grid border-b border-border py-5 sm:grid-cols-[11rem_1fr] sm:gap-5"
               >
                 <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                   <img
@@ -119,17 +119,18 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
                   {source.domain}
                   {source.publishedAt && <span className="font-normal">· {source.publishedAt}</span>}
                 </span>
-                <span className="mt-2 font-semibold leading-snug text-foreground">{source.title}</span>
-                <span className="mt-1 line-clamp-3 text-sm text-muted-foreground">{source.snippet}</span>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand">
-                  {t("results.open")}
-                  <ExternalLink className="h-3.5 w-3.5" />
+                <span>
+                  <span className="block font-semibold leading-snug text-foreground">{source.title}</span>
+                  <span className="mt-1 block line-clamp-3 text-sm text-muted-foreground">{source.snippet}</span>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand">
+                    {t("results.open")} <ExternalLink className="h-3.5 w-3.5" />
+                  </span>
                 </span>
               </a>
             ))}
           </div>
         ) : (
-          <p className="mt-4 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          <p className="mt-4 border-y border-border py-5 text-sm text-muted-foreground">
             {t("empty.sources")}
           </p>
         )}
@@ -139,9 +140,9 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
       <section>
         <SectionTitle>{t("results.perspectives")}</SectionTitle>
         {available.length > 0 ? (
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="mt-4 border-t border-border">
             {available.map((perspective) => (
-              <div key={perspective.provider} className="rounded-2xl border border-border bg-card p-5">
+              <div key={perspective.provider} className="border-b border-border py-6">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-base font-bold text-foreground">
                     {perspective.providerLabel}
@@ -181,7 +182,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             ))}
           </div>
         ) : (
-          <p className="mt-4 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          <p className="mt-4 border-y border-border py-5 text-sm text-muted-foreground">
             {t("empty.perspectives")}
           </p>
         )}
@@ -190,7 +191,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
       {/* Synthesis explainer */}
       <section>
         <SectionTitle>{t("results.how")}</SectionTitle>
-        <div className="mt-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="mt-4 border-y border-border py-6">
           <div className="flex flex-col items-center gap-2 text-sm font-semibold text-foreground">
             <Chip>{t("results.sources")}</Chip>
             <ArrowDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -202,7 +203,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             <ArrowDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <Chip>{answer.language === "es" ? "Comparación" : "Comparison"}</Chip>
             <ArrowDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            <span className="rounded-full bg-primary px-4 py-1.5 text-primary-foreground">Naat</span>
+            <span className="rounded-md bg-primary px-4 py-1.5 text-primary-foreground">Naat</span>
           </div>
           <p className="mt-5 text-center text-sm text-muted-foreground">{t("results.how.text")}</p>
         </div>
@@ -215,7 +216,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-border bg-secondary px-4 py-1.5 text-sm font-semibold text-foreground">
+    <span className="rounded-md border border-border bg-secondary px-4 py-1.5 text-sm font-semibold text-foreground">
       {children}
     </span>
   );

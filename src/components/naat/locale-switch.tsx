@@ -1,5 +1,5 @@
-import { Globe } from "lucide-react";
 import { useI18n, type Locale } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const locales: Locale[] = ["es", "en"];
@@ -8,23 +8,19 @@ export function LocaleSwitch() {
   const { locale, setLocale } = useI18n();
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1">
-      <Globe className="ml-1 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+    <div className="inline-flex items-center gap-1" aria-label="Language">
       {locales.map((option) => (
-        <button
+        <Button
           key={option}
           type="button"
           onClick={() => setLocale(option)}
           aria-pressed={locale === option}
-          className={cn(
-            "rounded-full px-2.5 py-1 text-xs font-semibold uppercase transition-colors",
-            locale === option
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
+          variant="ghost"
+          size="sm"
+          className={cn("h-8 px-2 text-xs uppercase", locale !== option && "text-muted-foreground")}
         >
           {option}
-        </button>
+        </Button>
       ))}
     </div>
   );

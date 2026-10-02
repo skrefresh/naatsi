@@ -6,8 +6,8 @@ export function SiteFooter() {
   const { t } = useI18n();
 
   return (
-    <footer className="mt-24 border-t border-border bg-card/60">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
+    <footer className="mt-20 border-t border-border">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between">
         <div>
           <NaatLogo size="sm" />
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">{t("footer.tagline")}</p>
@@ -23,7 +23,7 @@ export function SiteFooter() {
           <span>{t("footer.terms")}</span>
         </nav>
       </div>
-      <div className="border-t border-border/70 px-4 py-4 text-center text-xs text-muted-foreground sm:px-6">
+      <div className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground sm:px-6">
         © {new Date().getFullYear()} Naat.si — {t("footer.rights")}
       </div>
     </footer>

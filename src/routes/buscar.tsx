@@ -26,6 +26,8 @@ export const Route = createFileRoute("/buscar")({
         content: "Respuesta Naat con fuentes consultadas y las perspectivas de cada inteligencia artificial.",
       },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SearchResults,
@@ -49,7 +51,7 @@ function SearchResults() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-8 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-10 sm:px-6 sm:pt-14">
       <SearchBox
         value={draft}
         onChange={setDraft}
@@ -59,7 +61,7 @@ function SearchResults() {
       />
 
       {q.trim().length < 3 && (
-        <p className="mt-6 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+        <p className="mt-6 border-l-2 border-brand py-2 pl-4 text-sm text-muted-foreground">
           {t("search.empty")}
         </p>
       )}
@@ -73,10 +75,10 @@ function SearchResults() {
       )}
 
       {query.isError && (
-        <div className="mt-8 rounded-2xl border border-destructive/30 bg-card p-6">
+        <div className="mt-8 border-l-2 border-destructive py-2 pl-5">
           <h2 className="font-display text-lg font-bold text-foreground">{t("error.search.title")}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{t("error.search.body")}</p>
-          <Button onClick={() => query.refetch()} className="mt-4 rounded-full px-5">
+          <Button onClick={() => query.refetch()} className="mt-4 px-5">
             {t("error.retry")}
           </Button>
         </div>
@@ -84,7 +86,7 @@ function SearchResults() {
 
       {query.data && (
         <div className="mt-8">
-          <h1 className="font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
+          <h1 className="font-display text-2xl font-bold leading-snug text-foreground sm:text-3xl">
             {query.data.question}
           </h1>
           <div className="mt-6">

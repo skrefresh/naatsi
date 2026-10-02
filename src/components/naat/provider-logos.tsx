@@ -7,8 +7,6 @@ import {
   siPerplexity,
   type SimpleIcon,
 } from "simple-icons";
-import { cn } from "@/lib/utils";
-
 const PROVIDERS: Array<{ label: string; icon: SimpleIcon }> = [
   { label: "OpenAI", icon: siOpenaigym },
   { label: "Google", icon: siGoogle },
@@ -18,9 +16,9 @@ const PROVIDERS: Array<{ label: string; icon: SimpleIcon }> = [
   { label: "Mistral AI", icon: siMistralai },
 ];
 
-function ProviderLogo({ label, icon, className }: (typeof PROVIDERS)[number]) {
+function ProviderLogo({ label, icon }: (typeof PROVIDERS)[number]) {
   return (
-    <span className={cn("flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground", className)} title={label}>
+    <span className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground" title={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0 fill-current sm:h-7 sm:w-7">
         <path d={icon.path} />
       </svg>

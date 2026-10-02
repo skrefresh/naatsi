@@ -15,6 +15,8 @@ export const Route = createFileRoute("/sobre")({
         property: "og:description",
         content: "Nuestra misión, cómo trabajamos y por qué mostramos siempre las fuentes y las diferencias.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: About,
@@ -33,17 +35,17 @@ function About() {
   const { t } = useI18n();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-14 sm:px-6">
-      <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-16 sm:px-6 sm:pt-24">
+      <p className="font-display text-xs font-bold uppercase text-brand">
         {t("about.title")}
       </p>
-      <h1 className="mt-3 max-w-2xl text-balance-tight font-display text-3xl font-extrabold leading-tight text-foreground sm:text-4xl">
+      <h1 className="mt-4 max-w-2xl text-balance-tight font-display text-4xl font-bold leading-tight text-foreground sm:text-5xl">
         {t("about.headline")}
       </h1>
 
-      <div className="mt-10 grid gap-3 sm:grid-cols-2">
+      <div className="mt-14 border-t border-border">
         {blocks.map((block) => (
-          <section key={block.title} className="rounded-2xl border border-border bg-card p-5">
+          <section key={block.title} className="grid gap-2 border-b border-border py-7 sm:grid-cols-[12rem_1fr] sm:gap-8">
             <h2 className="font-display text-lg font-bold text-foreground">{t(block.title)}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{t(block.body)}</p>
           </section>

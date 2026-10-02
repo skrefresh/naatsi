@@ -28,17 +28,17 @@ export function FeedbackBar({ answerId }: { answerId: string }) {
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section className="border-y border-border py-6">
       <h2 className="font-display text-base font-bold text-foreground">{t("feedback.title")}</h2>
       <div className="mt-3 flex gap-2">
         {(["up", "down"] as const).map((option) => (
-          <button
+          <Button
             key={option}
             type="button"
             onClick={() => choose(option)}
             aria-pressed={rating === option}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+              "inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition-colors",
               rating === option
                 ? "border-brand bg-brand-soft text-brand"
                 : "border-border text-muted-foreground hover:text-foreground",
@@ -46,7 +46,7 @@ export function FeedbackBar({ answerId }: { answerId: string }) {
           >
             {option === "up" ? <ThumbsUp className="h-4 w-4" /> : <ThumbsDown className="h-4 w-4" />}
             {option === "up" ? t("feedback.yes") : t("feedback.no")}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -60,9 +60,9 @@ export function FeedbackBar({ answerId }: { answerId: string }) {
             value={comment}
             maxLength={1000}
             onChange={(event) => setComment(event.target.value)}
-            className="min-h-24 rounded-xl"
+            className="min-h-24 rounded-md"
           />
-          <Button onClick={submitComment} className="rounded-full px-5">
+          <Button onClick={submitComment} className="px-5">
             {t("feedback.send")}
           </Button>
         </div>

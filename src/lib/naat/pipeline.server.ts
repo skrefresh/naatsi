@@ -87,7 +87,7 @@ async function retrieveSources(question: string, plan: QueryPlan) {
     const braveSources = await searchBrave(question, plan);
     if (braveSources.length > 0) return { sources: braveSources, providerErrors };
   } catch {
-    providerErrors.push("brave_unavailable");
+    providerErrors.push("search_fallback");
   }
 
   const sources = await searchWikipedia(question, plan);

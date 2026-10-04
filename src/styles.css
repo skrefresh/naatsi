@@ -6,7 +6,7 @@
 
 /*
  * NAAT.SI design system.
- * Minimal, editorial, high-contrast. Ink, paper and a restrained lime accent.
+ * Minimal and high-contrast, using the logo's navy, cyan, green, blue and violet.
  * All colors use oklch. Never hardcode colors in components.
  */
 
@@ -78,45 +78,45 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.975 0.006 130);
-  --foreground: oklch(0.25 0.045 252);
-  --card: oklch(0.995 0.002 130);
-  --card-foreground: oklch(0.21 0.048 262);
+  --background: oklch(0.985 0.006 230);
+  --foreground: oklch(0.21 0.08 255);
+  --card: oklch(0.998 0.002 220);
+  --card-foreground: oklch(0.21 0.08 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.048 262);
-  --primary: oklch(0.25 0.045 252);
-  --primary-foreground: oklch(0.98 0.005 130);
-  --secondary: oklch(0.92 0.012 210);
-  --secondary-foreground: oklch(0.26 0.045 262);
-  --muted: oklch(0.945 0.008 160);
-  --muted-foreground: oklch(0.5 0.025 250);
-  --accent: oklch(0.86 0.16 135);
-  --accent-foreground: oklch(0.26 0.045 262);
-  --brand: oklch(0.79 0.2 135);
-  --brand-foreground: oklch(0.23 0.04 252);
-  --brand-soft: oklch(0.94 0.08 135);
-  --verified: oklch(0.58 0.14 157);
-  --verified-soft: oklch(0.955 0.04 157);
-  --warning: oklch(0.7 0.15 62);
-  --warning-soft: oklch(0.96 0.045 75);
-  --consensus: oklch(0.58 0.22 302);
-  --consensus-soft: oklch(0.95 0.04 302);
+  --primary: oklch(0.21 0.08 255);
+  --primary-foreground: oklch(0.99 0.004 225);
+  --secondary: oklch(0.955 0.025 225);
+  --secondary-foreground: oklch(0.24 0.08 255);
+  --muted: oklch(0.96 0.016 220);
+  --muted-foreground: oklch(0.49 0.04 248);
+  --accent: oklch(0.9 0.065 195);
+  --accent-foreground: oklch(0.21 0.08 255);
+  --brand: oklch(0.7 0.19 151);
+  --brand-foreground: oklch(0.19 0.075 255);
+  --brand-soft: oklch(0.95 0.055 158);
+  --verified: oklch(0.68 0.17 163);
+  --verified-soft: oklch(0.95 0.05 170);
+  --warning: oklch(0.65 0.2 292);
+  --warning-soft: oklch(0.95 0.04 292);
+  --consensus: oklch(0.58 0.23 295);
+  --consensus-soft: oklch(0.95 0.045 295);
   --google: oklch(0.6 0.18 255);
   --meta: oklch(0.57 0.2 252);
   --perplexity: oklch(0.66 0.13 185);
   --mistral: oklch(0.68 0.19 42);
-  --search-action: oklch(0.79 0.2 135);
-  --search-action-foreground: oklch(0.23 0.04 252);
+  --search-action: oklch(0.7 0.19 151);
+  --search-action-foreground: oklch(0.19 0.075 255);
   --destructive: oklch(0.577 0.21 25);
   --destructive-foreground: oklch(0.99 0.003 250);
-  --border: oklch(0.88 0.012 210);
-  --input: oklch(0.88 0.012 210);
-  --ring: oklch(0.7 0.18 135);
-  --chart-1: oklch(0.55 0.19 255);
-  --chart-2: oklch(0.58 0.14 157);
-  --chart-3: oklch(0.7 0.15 62);
-  --chart-4: oklch(0.45 0.09 262);
-  --chart-5: oklch(0.72 0.08 250);
+  --border: oklch(0.88 0.025 225);
+  --input: oklch(0.86 0.035 225);
+  --ring: oklch(0.62 0.21 250);
+  --chart-1: oklch(0.62 0.21 250);
+  --chart-2: oklch(0.68 0.17 163);
+  --chart-3: oklch(0.73 0.17 195);
+  --chart-4: oklch(0.58 0.23 295);
+  --chart-5: oklch(0.21 0.08 255);
   --sidebar: oklch(0.99 0.003 250);
   --sidebar-foreground: oklch(0.21 0.048 262);
   --sidebar-primary: oklch(0.21 0.048 262);

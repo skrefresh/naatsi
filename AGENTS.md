@@ -10,4 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Homepage provider branding uses local `simple-icons` SVG paths; this keeps logos crisp without runtime image requests.
-- The visual system uses a focused single-column structure with flat Ink & Lime surfaces and fine rules; this keeps every route consistent and minimal.
+- The visual system uses a focused single-column structure with flat surfaces, fine rules, and the official logo's navy, cyan, green, blue, and violet palette; this keeps every route consistent and minimal.

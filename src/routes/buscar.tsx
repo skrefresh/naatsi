@@ -8,6 +8,7 @@ import { SearchBox } from "@/components/naat/search-box";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { naatSearch } from "@/lib/naat/search.functions";
+import type { NaatAnswer } from "@/lib/naat/types";
 
 export const Route = createFileRoute("/buscar")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -45,7 +46,17 @@ function SearchResults() {
   const query = useQuery({
     queryKey: ["naat-search", q],
     enabled: q.trim().length >= 3,
-    queryFn: () => search({ data: { question: q.trim() } }),
+    queryFn: async () => {
+      const remote = import.meta.env['VITE_NAAT_API_URL'] as string | undefined;
+      if (!remote) return search({ data: { question: q.trim() } });
+      const res = await fetch(remote, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q.trim() }),
+      });
+      if (!res.ok) throw new Error("answer_failed");
+      return (await res.json()) as NaatAnswer;
+    },
     staleTime: 5 * 60 * 1000,
     retry: false,
   });

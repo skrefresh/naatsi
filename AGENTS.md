@@ -11,3 +11,4 @@
 
 - Homepage provider branding uses local `simple-icons` SVG paths; this keeps logos crisp without runtime image requests.
 - The visual system uses a focused single-column structure with flat surfaces, fine rules, and the official logo's navy, cyan, green, blue, and violet palette; this keeps every route consistent and minimal.
+- Visitor answers use a public server function backed by server-only AI Gateway and source-retrieval modules; this protects credentials while keeping the question form account-free.

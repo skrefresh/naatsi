@@ -47,7 +47,7 @@ function SearchResults() {
     queryKey: ["naat-search", q],
     enabled: q.trim().length >= 3,
     queryFn: async () => {
-      const remote = import.meta.env.VITE_NAAT_API_URL as string | undefined;
+      const remote = import.meta.env['VITE_NAAT_API_URL'] as string | undefined;
       if (!remote) return search({ data: { question: q.trim() } });
       const res = await fetch(remote, {
         method: "POST",

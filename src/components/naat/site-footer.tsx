@@ -9,7 +9,7 @@ export function SiteFooter() {
     <footer className="mt-20 border-t border-border">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <NaatLogo size="sm" />
+          <NaatLogo size="md" />
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">{t("footer.tagline")}</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">

@@ -36,7 +36,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6">
         <Link to="/" aria-label="Naat.si">
-          <NaatLogo size="sm" />
+          <NaatLogo size="md" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">{nav}</nav>

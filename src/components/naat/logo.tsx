@@ -1,4 +1,5 @@
 import logoAsset from "@/assets/naat-logo-horizontal.png.asset.json";
+import heroLogoAsset from "@/assets/naat-logo-hero.png.asset.json";
 import { cn } from "@/lib/utils";
 
 export function NaatMark({ className }: { className?: string }) {
@@ -36,7 +37,7 @@ export function NaatLogo({
 export function NaatFullLockup({ className }: { className?: string }) {
   return (
     <img
-      src={logoAsset.url}
+      src={heroLogoAsset.url}
       alt="Naat.si"
       width={543}
       height={139}

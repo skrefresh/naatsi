@@ -1,4 +1,5 @@
 import logoAsset from "@/assets/naat-logo-horizontal.png.asset.json";
+import stackedLogoAsset from "@/assets/naat-logo-stacked.png.asset.json";
 import heroLogoAsset from "@/assets/naat-logo-hero.png.asset.json";
 import { cn } from "@/lib/utils";
 
@@ -21,14 +22,14 @@ export function NaatLogo({
   className?: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const dimensions = size === "lg" ? "h-14 w-auto" : size === "sm" ? "h-8 w-auto" : "h-10 w-auto";
+  const dimensions = size === "lg" ? "h-12 w-auto" : size === "sm" ? "h-7 w-auto" : "h-9 w-auto";
 
   return (
     <img
-      src={logoAsset.url}
+      src={stackedLogoAsset.url}
       alt="Naat.si"
-      width={543}
-      height={139}
+      width={1145}
+      height={1011}
       className={cn("block object-contain", dimensions, className)}
     />
   );

@@ -89,12 +89,12 @@ export async function generateGroundedAnswer(
 
   const outputLanguage = language === "es" ? "Spanish" : "English";
   const draftContext = drafts.length
-    ? `\n\nIndependent drafts from other AI models (cross-check them against the sources; keep only claims the sources support, and set AGREEMENT by how well the drafts agree):\n${drafts.map((d) => `--- ${d.label} ---\n${d.text}`).join("\n\n")}`
+    ? `\n\nIndependent drafts from other AI models (cross-check them against the sources; act as a democratic consensus: give most weight to claims that the majority of models agree on and the sources support, mention clear disagreements, and set AGREEMENT by how many models agree):\n${drafts.map((d) => `--- ${d.label} ---\n${d.text}`).join("\n\n")}`
     : "";
   const result = streamText({
     model: openai.responses(MODEL),
     system:
-      "You are Naat, a careful research assistant and final judge. Answer from the supplied excerpts when any are given. Never invent facts, sources, URLs, dates, or quotations. If evidence is incomplete or conflicting, say so plainly. Keep the answer concise and decision-useful. Source links are rendered separately, so refer to evidence with bracket citations like [1] and [2]. Follow the requested tagged format exactly and do not add markdown fences.",
+      "You are Naat, a careful research assistant and final judge of a consensus of several AI models. Your audience is in Mexico first and Latin America second: prefer Mexican sources, data and context, then Latin American ones, and do not simply translate a US or European answer. Answer from the supplied excerpts when any are given. Never invent facts, sources, URLs, dates, or quotations. If evidence is incomplete or conflicting, say so plainly. Keep the answer concise and decision-useful. Source links are rendered separately, so refer to evidence with bracket citations like [1] and [2]. Follow the requested tagged format exactly and do not add markdown fences.",
     prompt: `Answer this visitor question in ${outputLanguage}:\n${question}\n\n${sources.length ? `Available sources:\n${sourceContext(sources)}` : "No sources were found. Rely on the drafts and your own knowledge, use no bracket citations, state plainly that the answer is unverified, and say if the subject is unknown or ambiguous."}${draftContext}\n\nReturn exactly:\nHEADLINE: one direct sentence\n<PARAGRAPHS>\n- 1 to 2 short paragraphs, each with bracket citations\n</PARAGRAPHS>\n<KEY_POINTS>\n- 2 to 4 concise evidence points, each with citations\n</KEY_POINTS>\nHIGHLIGHT: one short caveat or confidence note\nAGREEMENT: high, partial, or divergent`,
     providerOptions: {
       openai: {

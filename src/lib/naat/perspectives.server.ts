@@ -88,7 +88,7 @@ export async function collectPerspectives(
 ): Promise<Draft[]> {
   const lang = language === "es" ? "Spanish" : "English";
   const system =
-    "You are one of several independent research assistants. Answer only from the supplied excerpts, cite them as [1], [2]. Never invent facts. Reply in under 120 words.";
+    "You are one of several independent research assistants. Answer only from the supplied excerpts, cite them as [1], [2]. Never invent facts. Take a Mexican perspective first, then Latin American: prioritize Mexican data, laws, prices, institutions and context, and only then wider Latin America. Reply in under 120 words.";
   const context = sources.map((s, i) => `[${i + 1}] ${s.title}: ${s.snippet}`).join("\n\n");
   const noSources = "No sources were found. Answer from your own knowledge, say clearly that it is unverified, and say so if you do not know the person or topic.";
   const prompt = `Question (answer in ${lang}): ${question}\n\n${context ? `Sources:\n${context}` : noSources}`;

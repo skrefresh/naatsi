@@ -91,8 +91,9 @@ async function retrieveSources(question: string, plan: QueryPlan) {
     providerErrors.push("search_fallback");
   }
 
-  const sources = await searchWikipedia(question, plan);
-  if (sources.length === 0) throw new Error("sources_unavailable");
+  // No sources is not fatal: the models answer from their own knowledge and say so.
+  const sources = await searchWikipedia(question, plan).catch(() => []);
+  if (sources.length === 0) providerErrors.push("no_sources");
   return { sources, providerErrors };
 }
 

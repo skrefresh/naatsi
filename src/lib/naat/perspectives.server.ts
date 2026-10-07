@@ -90,7 +90,8 @@ export async function collectPerspectives(
   const system =
     "You are one of several independent research assistants. Answer only from the supplied excerpts, cite them as [1], [2]. Never invent facts. Reply in under 120 words.";
   const context = sources.map((s, i) => `[${i + 1}] ${s.title}: ${s.snippet}`).join("\n\n");
-  const prompt = `Question (answer in ${lang}): ${question}\n\nSources:\n${context}`;
+  const noSources = "No sources were found. Answer from your own knowledge, say clearly that it is unverified, and say so if you do not know the person or topic.";
+  const prompt = `Question (answer in ${lang}): ${question}\n\n${context ? `Sources:\n${context}` : noSources}`;
 
   return Promise.all(
     PROVIDERS.map(async (provider): Promise<Draft> => {

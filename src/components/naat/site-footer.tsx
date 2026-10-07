@@ -19,7 +19,9 @@ export function SiteFooter() {
           <Link to="/sobre" className="hover:text-foreground">
             {t("nav.about")}
           </Link>
-          <span>{t("footer.privacy")}</span>
+          <Link to="/privacidad" className="hover:text-foreground">
+            {t("footer.privacy")}
+          </Link>
           <Link to="/terminos" className="hover:text-foreground">
             {t("footer.terms")}
           </Link>

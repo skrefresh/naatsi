@@ -70,6 +70,7 @@ export async function generateGroundedAnswer(
   question: string,
   language: QueryLanguage,
   sources: NaatSource[],
+  drafts: Array<{ label: string; text: string }> = [],
 ): Promise<{ answer: GeneratedAnswer; latencyMs: number; model: string }> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("ai_not_configured");
@@ -87,11 +88,14 @@ export async function generateGroundedAnswer(
   });
 
   const outputLanguage = language === "es" ? "Spanish" : "English";
+  const draftContext = drafts.length
+    ? `\n\nIndependent drafts from other AI models (cross-check them against the sources; keep only claims the sources support, and set AGREEMENT by how well the drafts agree):\n${drafts.map((d) => `--- ${d.label} ---\n${d.text}`).join("\n\n")}`
+    : "";
   const result = streamText({
     model: openai.responses(MODEL),
     system:
-      "You are Naat, a careful research assistant. Answer only from the supplied excerpts. Never invent facts, sources, URLs, dates, or quotations. If evidence is incomplete or conflicting, say so plainly. Keep the answer concise and decision-useful. Source links are rendered separately, so refer to evidence with bracket citations like [1] and [2]. Follow the requested tagged format exactly and do not add markdown fences.",
-    prompt: `Answer this visitor question in ${outputLanguage}:\n${question}\n\nAvailable sources:\n${sourceContext(sources)}\n\nReturn exactly:\nHEADLINE: one direct sentence\n<PARAGRAPHS>\n- 1 to 2 short paragraphs, each with bracket citations\n</PARAGRAPHS>\n<KEY_POINTS>\n- 2 to 4 concise evidence points, each with citations\n</KEY_POINTS>\nHIGHLIGHT: one short caveat or confidence note\nAGREEMENT: high, partial, or divergent`,
+      "You are Naat, a careful research assistant and final judge. Answer only from the supplied excerpts. Never invent facts, sources, URLs, dates, or quotations. If evidence is incomplete or conflicting, say so plainly. Keep the answer concise and decision-useful. Source links are rendered separately, so refer to evidence with bracket citations like [1] and [2]. Follow the requested tagged format exactly and do not add markdown fences.",
+    prompt: `Answer this visitor question in ${outputLanguage}:\n${question}\n\nAvailable sources:\n${sourceContext(sources)}${draftContext}\n\nReturn exactly:\nHEADLINE: one direct sentence\n<PARAGRAPHS>\n- 1 to 2 short paragraphs, each with bracket citations\n</PARAGRAPHS>\n<KEY_POINTS>\n- 2 to 4 concise evidence points, each with citations\n</KEY_POINTS>\nHIGHLIGHT: one short caveat or confidence note\nAGREEMENT: high, partial, or divergent`,
     providerOptions: {
       openai: {
         forceReasoning: true,

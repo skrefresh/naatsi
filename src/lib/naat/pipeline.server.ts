@@ -104,9 +104,10 @@ async function searchRegionalWeb(question: string, plan: QueryPlan): Promise<Naa
   type Chunk = { web?: { uri?: string; title?: string } };
   type Support = { segment?: { text?: string }; groundingChunkIndices?: number[] };
   const json = (await res.json()) as {
-    candidates?: Array<{ groundingMetadata?: { groundingChunks?: Chunk[]; groundingSupports?: Support[] } }>;
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; groundingMetadata?: { groundingChunks?: Chunk[]; groundingSupports?: Support[] } }>;
   };
   const meta = json.candidates?.[0]?.groundingMetadata;
+  const summary = (json.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join(" ").trim();
   const chunks = meta?.groundingChunks ?? [];
   const snippets = new Map<number, string[]>();
   for (const support of meta?.groundingSupports ?? []) {
@@ -118,7 +119,7 @@ async function searchRegionalWeb(question: string, plan: QueryPlan): Promise<Naa
   const sources: NaatSource[] = [];
   chunks.forEach((chunk, i) => {
     const domain = chunk.web?.title?.replace(/^www\./, "") ?? "";
-    const text = (snippets.get(i) ?? []).join(" ").trim();
+    const text = ((snippets.get(i) ?? []).join(" ") || summary).trim();
     if (!chunk.web?.uri || !domain || !text || seen.has(domain)) return;
     seen.add(domain);
     sources.push({

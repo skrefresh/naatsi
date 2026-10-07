@@ -1,4 +1,5 @@
 import { generateGroundedAnswer } from "./ai-answer.server";
+import { collectPerspectives } from "./perspectives.server";
 import { planQuery } from "./router";
 import type { NaatAnswer, NaatSource, QueryPlan } from "./types";
 
@@ -99,9 +100,16 @@ export async function runNaatSearch(question: string): Promise<NaatAnswer> {
   const startedAt = Date.now();
   const plan = planQuery(question);
   const { sources, providerErrors } = await retrieveSources(question, plan);
+  const drafts = await collectPerspectives(question, plan.language, sources);
+  const okDrafts = drafts.filter((d) => d.status === "ok");
 
   try {
-    const generated = await generateGroundedAnswer(question, plan.language, sources);
+    const generated = await generateGroundedAnswer(
+      question,
+      plan.language,
+      sources,
+      okDrafts.map((d) => ({ label: d.providerLabel, text: d.text })),
+    );
     return {
       id: crypto.randomUUID(),
       question,
@@ -112,19 +120,26 @@ export async function runNaatSearch(question: string): Promise<NaatAnswer> {
       highlight: generated.answer.highlight,
       agreementLevel: generated.answer.agreementLevel,
       sources,
-      perspectives: [{
-        provider: "lovable-ai",
-        providerLabel: "Lovable AI",
-        model: generated.model,
-        summary: generated.answer.summary,
-        agrees: generated.answer.keyPoints.slice(0, 3),
-        differs: generated.answer.agreementLevel === "high" || !generated.answer.highlight
-          ? []
-          : [generated.answer.highlight],
-        latencyMs: generated.latencyMs,
-        status: "ok",
-      }],
-      plan: { ...plan, aiProviders: ["lovable-ai"], searchProvider: providerErrors.length ? "wikipedia" : "brave" },
+      perspectives: [
+        {
+          provider: "lovable-ai",
+          providerLabel: "Lovable AI (judge)",
+          model: generated.model,
+          summary: generated.answer.summary,
+          agrees: generated.answer.keyPoints.slice(0, 3),
+          differs: generated.answer.agreementLevel === "high" || !generated.answer.highlight
+            ? []
+            : [generated.answer.highlight],
+          latencyMs: generated.latencyMs,
+          status: "ok",
+        },
+        ...drafts.map(({ text: _text, ...perspective }) => perspective),
+      ],
+      plan: {
+        ...plan,
+        aiProviders: ["lovable-ai", ...okDrafts.map((d) => d.provider)],
+        searchProvider: providerErrors.length ? "wikipedia" : "brave",
+      },
       metadata: {
         demoMode: false,
         latencyMs: Date.now() - startedAt,

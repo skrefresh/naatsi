@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
@@ -29,6 +30,11 @@ const BuscarRoute = BuscarRouteImport.update({
 const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
   id: '/como-funciona',
   path: '/como-funciona',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SobreRoute = SobreRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/buscar': typeof BuscarRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/privacidad': typeof PrivacidadRoute
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/buscar': typeof BuscarRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/privacidad': typeof PrivacidadRoute
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/buscar': typeof BuscarRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/privacidad': typeof PrivacidadRoute
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/buscar'
     | '/como-funciona'
+    | '/privacidad'
     | '/sobre'
     | '/terminos'
     | '/api/public/ask'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/buscar'
     | '/como-funciona'
+    | '/privacidad'
     | '/sobre'
     | '/terminos'
     | '/api/public/ask'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/buscar'
     | '/como-funciona'
+    | '/privacidad'
     | '/sobre'
     | '/terminos'
     | '/api/public/ask'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BuscarRoute: typeof BuscarRoute
   ComoFuncionaRoute: typeof ComoFuncionaRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   SobreRoute: typeof SobreRoute
   TerminosRoute: typeof TerminosRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
@@ -129,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/como-funciona'
       fullPath: '/como-funciona'
       preLoaderRoute: typeof ComoFuncionaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sobre': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BuscarRoute: BuscarRoute,
   ComoFuncionaRoute: ComoFuncionaRoute,
+  PrivacidadRoute: PrivacidadRoute,
   SobreRoute: SobreRoute,
   TerminosRoute: TerminosRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,

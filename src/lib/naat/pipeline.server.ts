@@ -82,8 +82,74 @@ async function searchBrave(question: string, plan: QueryPlan): Promise<NaatSourc
   });
 }
 
+// Mexico-first web retrieval via Google Search grounding: Mexican sources,
+// then the rest of Latin America, then anything else.
+async function searchRegionalWeb(question: string, plan: QueryPlan): Promise<NaatSource[]> {
+  const key = process.env["GEMINI_API_KEY"];
+  if (!key) throw new Error("gemini_not_configured");
+  const instruction =
+    "Busca en la web priorizando en este orden: 1) fuentes de México (sitios .mx, gobierno, universidades y medios mexicanos), 2) fuentes de Latinoamérica, 3) otras fuentes solo si faltan datos. Resume los hallazgos clave con datos concretos en 4 a 6 frases en español.";
+  const res = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+    {
+      method: "POST",
+      headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tools: [{ google_search: {} }],
+        contents: [{ role: "user", parts: [{ text: `${instruction}\n\nPregunta: ${question}` }] }],
+      }),
+    },
+  );
+  if (!res.ok) throw new Error(`regional_search_${res.status}`);
+  type Chunk = { web?: { uri?: string; title?: string } };
+  type Support = { segment?: { text?: string }; groundingChunkIndices?: number[] };
+  const json = (await res.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; groundingMetadata?: { groundingChunks?: Chunk[]; groundingSupports?: Support[] } }>;
+  };
+  const meta = json.candidates?.[0]?.groundingMetadata;
+  const summary = (json.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join(" ").trim();
+  const chunks = meta?.groundingChunks ?? [];
+  const snippets = new Map<number, string[]>();
+  for (const support of meta?.groundingSupports ?? []) {
+    for (const i of support.groundingChunkIndices ?? []) {
+      if (support.segment?.text) snippets.set(i, [...(snippets.get(i) ?? []), support.segment.text]);
+    }
+  }
+  const seen = new Set<string>();
+  const sources: NaatSource[] = [];
+  chunks.forEach((chunk, i) => {
+    const domain = chunk.web?.title?.replace(/^www\./, "") ?? "";
+    const text = ((snippets.get(i) ?? []).join(" ") || summary).trim();
+    if (!chunk.web?.uri || !domain || !text || seen.has(domain)) return;
+    seen.add(domain);
+    sources.push({
+      id: `web-${i + 1}`,
+      title: domain,
+      url: chunk.web.uri,
+      domain,
+      snippet: text.slice(0, 900),
+      rank: sources.length + 1,
+      demo: false,
+    });
+  });
+  // Mexican domains first, then Latin American country domains, then the rest.
+  const LATAM = /\.(ar|bo|br|cl|co|cr|cu|do|ec|gt|hn|ni|pa|pe|py|sv|uy|ve)$/;
+  const tier = (d: string) => (d.endsWith(".mx") || d.includes("mexico") ? 0 : LATAM.test(d) ? 1 : 2);
+  return sources
+    .sort((a, b) => tier(a.domain) - tier(b.domain) || a.rank - b.rank)
+    .map((source, index) => ({ ...source, rank: index + 1 }))
+    .slice(0, plan.maxSources);
+}
+
 async function retrieveSources(question: string, plan: QueryPlan) {
   const providerErrors: string[] = [];
+  try {
+    const regional = await searchRegionalWeb(question, plan);
+    if (regional.length > 0) return { sources: regional, providerErrors };
+  } catch (error) {
+    console.warn("naat_regional_search_failed", error instanceof Error ? error.message : "unknown");
+    providerErrors.push("regional_fallback");
+  }
   try {
     const braveSources = await searchBrave(question, plan);
     if (braveSources.length > 0) return { sources: braveSources, providerErrors };
@@ -139,7 +205,7 @@ export async function runNaatSearch(question: string): Promise<NaatAnswer> {
       plan: {
         ...plan,
         aiProviders: ["lovable-ai", ...okDrafts.map((d) => d.provider)],
-        searchProvider: providerErrors.length ? "wikipedia" : "brave",
+        searchProvider: sources[0]?.id.startsWith("web-") ? "google-mx" : sources[0]?.id.startsWith("brave") ? "brave" : "wikipedia",
       },
       metadata: {
         demoMode: false,

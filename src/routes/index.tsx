@@ -153,7 +153,7 @@ function Home() {
 
 function TrustCard({ icon: Icon, tone, title, body }: { icon: typeof Search; tone: Tone; title: string; body: string }) {
   return (
-    <article className="-mt-2 rounded-xl border border-border bg-card p-5 shadow-soft first:mt-0 sm:mt-0">
+    <article className="rounded-xl border border-border bg-card p-5 shadow-soft">
       <span className={cn("flex h-10 w-10 items-center justify-center rounded-lg", TONE[tone])}>
         <Icon className="h-5 w-5" />
       </span>

@@ -36,6 +36,7 @@ function SectionTitle({ children }: { children: string }) {
 export function AnswerView({ answer }: { answer: NaatAnswer }) {
   const { t, locale } = useI18n();
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState<'answer' | 'sources' | 'models'>('answer');
   const hasSources = answer.sources.length > 0;
   const available = answer.perspectives.filter((p) => p.status === "ok");
   const differences = [...new Set(available.flatMap(p => p.differs))];
@@ -46,6 +47,9 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
 
   return (
     <div className="space-y-10">
+      <div className="answer-tabs" role="tablist" aria-label={locale === 'es' ? 'Detalle de respuesta' : 'Answer details'}>
+        {([{ id: 'answer', label: locale === 'es' ? 'Respuesta' : 'Answer' }, { id: 'sources', label: `${locale === 'es' ? 'Fuentes' : 'Sources'} · ${answer.sources.length}` }, { id: 'models', label: `${locale === 'es' ? 'Perspectivas' : 'Perspectives'} · ${available.length}` }] as const).map(item => <Button key={item.id} variant="ghost" role="tab" id={`tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`panel-${item.id}`} onClick={() => setTab(item.id)}>{item.label}</Button>)}
+      </div>
       {answer.metadata.demoMode && (
         <p className="border-l-2 border-warning bg-warning-soft px-4 py-3 text-sm text-foreground">
           {t("results.demo")}
@@ -59,7 +63,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
       )}
 
       {/* NAAT answer */}
-      <section>
+      <section className="answer-panel" hidden={tab !== 'answer'} role="tabpanel" id="panel-answer" aria-labelledby="tab-answer">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionTitle>{t("results.answer")}</SectionTitle>
           <div className="flex items-center gap-2"><AgreementBadge level={answer.agreementLevel} /><Button variant="ghost" size="icon" aria-label={locale === 'es' ? 'Copiar respuesta' : 'Copy answer'} title={locale === 'es' ? 'Copiar respuesta' : 'Copy answer'} onClick={copyAnswer}>{copied ? <Check /> : <Copy />}</Button></div>
@@ -105,17 +109,17 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
       </section>
 
       {/* Sources */}
-      <details className="border-y border-border py-4" open={hasSources && answer.sources.length <= 3}>
-        <summary className="cursor-pointer text-sm font-bold">{t("results.sources")} <span className="ml-2 text-muted-foreground">({answer.sources.length})</span></summary>
+      <section className="answer-panel" hidden={tab !== 'sources'} role="tabpanel" id="panel-sources" aria-labelledby="tab-sources">
+        <h2 className="text-lg font-semibold">{t("results.sources")}</h2>
         {hasSources ? (
-          <div className="mt-4 border-t border-border">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {answer.sources.map((source) => (
               <a
                 key={source.id}
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group grid border-b border-border py-5 sm:grid-cols-[11rem_1fr] sm:gap-5"
+                className="source-tile group flex flex-col gap-4 border border-border"
               >
                 <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                   <img
@@ -142,10 +146,10 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             {t("empty.sources")}
           </p>
         )}
-      </details>
+      </section>
 
       {/* Consensus Summary */}
-      {(shared.length > 0 || differences.length > 0) && <section className="border-y border-border py-6">
+      {(shared.length > 0 || differences.length > 0) && <section hidden={tab !== 'answer'} className="border-y border-border py-6">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="h-5 w-5 text-brand" />
           <h2 className="font-display text-base font-bold text-foreground">
@@ -180,8 +184,8 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
         </div>
       </section>}
 
-      <details className="border-y border-border py-4">
-        <summary className="cursor-pointer text-sm font-bold">{t("results.perspectives")} <span className="ml-2 text-muted-foreground">({available.length}/{answer.perspectives.length})</span></summary>
+      <section className="answer-panel" hidden={tab !== 'models'} role="tabpanel" id="panel-models" aria-labelledby="tab-models">
+        <h2 className="text-lg font-semibold">{t("results.perspectives")} <span className="ml-2 text-sm text-muted-foreground">{available.length}/{answer.perspectives.length}</span></h2>
         {available.length > 0 ? (
           <div className="mt-4 border-t border-border">
             {available.map((perspective) => (
@@ -231,10 +235,11 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
           </p>
         )}
         {answer.perspectives.filter(p => p.status !== 'ok').map(p => <p key={p.provider} className="mt-3 text-xs text-muted-foreground">{p.providerLabel} · {locale === 'es' ? 'No disponible en esta búsqueda' : 'Unavailable for this search'}</p>)}
-      </details>
+      </section>
 
       {/* Synthesis explainer */}
-      <section>
+      <details className="border-t border-border pt-5">
+        <summary className="cursor-pointer text-sm text-muted-foreground">{t("results.how")}</summary>
         <SectionTitle>{t("results.how")}</SectionTitle>
         <div className="mt-4 border-y border-border py-6">
           <div className="flex flex-col items-center gap-2 text-sm font-semibold text-foreground">
@@ -252,7 +257,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
           </div>
           <p className="mt-5 text-center text-sm text-muted-foreground">{t("results.how.text")}</p>
         </div>
-      </section>
+      </details>
 
       <FeedbackBar answerId={answer.id} />
     </div>

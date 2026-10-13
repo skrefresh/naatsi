@@ -1,5 +1,9 @@
 # Redesign roadmap
 
+## Living homepage
+- [ ] Add a public interactive 3D globe and reference-inspired animated homepage.
+- [ ] Verify globe motion, drag, zoom, search and mobile layout.
+
 - [x] Establish the Ink & Lime minimal design system and shared shell.
 - [x] Redesign the homepage around a focused search journey.
 - [x] Redesign search/results, How it works, and About consistently.

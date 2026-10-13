@@ -50,7 +50,7 @@ function Network({ palette, paused, onSelect }: { palette: Palette; paused: bool
       <mesh><sphereGeometry args={[0.035, 12, 12]} /><meshBasicMaterial color={palette.node} transparent opacity={0.15} depthWrite={false} /></mesh>
     </group>)}
     <group ref={pulse}>{routes.map((_, i) => <mesh key={i}><sphereGeometry args={[0.009, 8, 8]} /><meshBasicMaterial color={palette.light} /></mesh>)}</group>
-  </>;
+  </group>;
 }
 export default function LiveGlobe({ es }: { es: boolean }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,5 +1,11 @@
 # Redesign roadmap
 
+## Full website redesign and administrator
+- [x] Apply the dark living design to navigation, all content pages, search/results and account journey.
+- [x] Place the supplied white logo on dark surfaces and update the favicon.
+- [x] Create the requested account with the highest existing administrator permission and verify sign-in/access.
+- [x] Verify the full public search journey and desktop/mobile page layouts.
+
 ## Living homepage
 - [x] Add a public interactive 3D globe and reference-inspired animated homepage.
 - [x] Verify globe motion, drag, zoom, search and mobile layout.
@@ -17,5 +23,5 @@
 - [x] Build the interactive globe and all analytics views with honest unavailable/demo states.
 - [x] Add the secure GA4 reports bridge and setup requirements.
 - [ ] Connect GA4 measurement/report credentials and consent-aware tracking — blocked: analytics connection declined and service credentials unavailable.
-- [ ] Verify authenticated administrator access end to end — blocked: no confirmed account or approved administrator exists.
+- [x] Verify authenticated administrator sign-in and private analytics access end to end.
 - [x] Verify public search, responsive layouts, legal links and signed-out access denial.

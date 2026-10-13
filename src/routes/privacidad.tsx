@@ -178,11 +178,11 @@ const sections: Array<{ title: string; body: Array<string | Array<string>> }> = 
 
 function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-      <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+    <article className="journey-page mx-auto w-full max-w-3xl px-5 py-16 sm:px-6">
+      <p className="page-eyebrow">
         Última actualización: 6 de octubre de 2026
       </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">
         Aviso de Privacidad
       </h1>
       <div className="mt-6 space-y-4 text-base leading-relaxed text-muted-foreground">
@@ -196,9 +196,10 @@ function PrivacyPage() {
         </p>
       </div>
 
+      <details className="mt-10 border-y border-border py-5"><summary className="cursor-pointer text-sm font-semibold text-brand">Contenido del aviso</summary><nav className="mt-4 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">{sections.map((section, index) => <a key={section.title} href={`#privacy-${index}`} className="hover:text-brand">{section.title}</a>)}</nav></details>
       <div className="mt-12 space-y-10">
-        {sections.map((section) => (
-          <section key={section.title} className="border-t border-border pt-6">
+        {sections.map((section, index) => (
+          <section id={`privacy-${index}`} key={section.title} className="scroll-mt-28 border-t border-border pt-6">
             <h2 className="text-lg font-semibold tracking-tight">{section.title}</h2>
             <div className="mt-3 space-y-3 text-base leading-relaxed text-muted-foreground">
               {section.body.map((block, i) =>
@@ -218,6 +219,6 @@ function PrivacyPage() {
           </section>
         ))}
       </div>
-    </main>
+    </article>
   );
 }

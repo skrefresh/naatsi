@@ -43,8 +43,9 @@ function AuthPage() {
     catch { setMessage(es ? 'No se pudo iniciar sesión con Google.' : 'Google sign-in could not be completed.'); }
     finally { setBusy(false); }
   }
-  return <div className="mx-auto max-w-md px-6 py-16">
-    <NaatFullLockup className="mb-10 max-w-48" />
+  return <div className="account-surface journey-page mx-auto max-w-5xl px-5 py-12 sm:px-6 sm:py-20"><div className="grid items-start gap-12 md:grid-cols-[1fr_1fr]">
+    <div><p className="page-eyebrow">NAAT / {es ? 'TU ESPACIO' : 'YOUR SPACE'}</p><NaatFullLockup className="mb-8 max-w-48" /><h2 className="max-w-sm text-3xl font-semibold leading-snug">{es ? 'Una perspectiva más amplia. Un espacio para ti.' : 'A broader perspective. A space for you.'}</h2><p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">{es ? 'La búsqueda es abierta. Tu perfil y el acceso autorizado permanecen privados.' : 'Search stays open. Your profile and authorized access stay private.'}</p><Button variant="link" asChild className="mt-6 px-0 text-brand"><Link to="/buscar" search={{ q: '', context: '' }}>{es ? 'Buscar sin cuenta' : 'Search without an account'}<ArrowRight /></Link></Button></div>
+    <div className="account-form">
     <LockKeyhole className="mb-4 h-6 w-6 text-brand" />
     <h1 className="text-2xl font-bold">{mode === 'signup' ? (es ? 'Crear cuenta' : 'Create account') : mode === 'forgot' ? (es ? 'Recuperar contraseña' : 'Reset password') : (es ? 'Bienvenido a NAAT' : 'Welcome to NAAT')}</h1>
     {account.user ? <div className="mt-6 space-y-4"><Button asChild><Link to="/account">{es ? 'Mi cuenta' : 'My account'}<ArrowRight /></Link></Button><Button variant="outline" onClick={account.signOut}>{es ? 'Cerrar sesión' : 'Sign out'}</Button></div> : <>
@@ -58,5 +59,5 @@ function AuthPage() {
     <div className="mt-6 border-t border-border pt-6"><Button variant="outline" className="h-11 w-full" disabled={busy} onClick={googleLogin}>{es ? 'Continuar con Google' : 'Continue with Google'}</Button></div>
     </>}
     {message && <p role="status" className="mt-6 border-l-2 border-brand pl-4 text-sm leading-relaxed">{message}</p>}
-  </div>;
+  </div></div></div>;
 }

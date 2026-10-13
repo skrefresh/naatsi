@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { NaatLogo } from "./logo";
 import { LocaleSwitch } from "./locale-switch";
@@ -9,13 +9,13 @@ import { cn } from "@/lib/utils";
 import { useAccount } from "./account-provider";
 
 const linkClass =
-  "border-b border-transparent py-1 text-sm font-semibold text-muted-foreground transition-colors hover:border-foreground hover:text-foreground";
+  "nav-link relative py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
 
 export function SiteHeader() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const account = useAccount();
-  const accountLink = <Button variant="outline" size="sm" asChild><Link to={account.user ? "/account" : "/auth"}>{account.user ? (account.displayName || (t("nav.signin") === "Sign in" ? "Account" : "Mi cuenta")) : t("nav.signin")}</Link></Button>;
+  const accountLink = <Button variant="outline" size="sm" asChild className="max-w-48"><Link to={account.user ? "/account" : "/auth"}><UserRound className="h-4 w-4 shrink-0" /><span className="truncate">{account.user ? (account.displayName || (t("nav.signin") === "Sign in" ? "Account" : "Mi cuenta")) : t("nav.signin")}</span><ArrowUpRight className="h-3 w-3 shrink-0" /></Link></Button>;
 
   const nav = (
     <>
@@ -36,16 +36,17 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6">
         <Link to="/" aria-label="Naat.si">
           <NaatLogo size="md" />
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">{nav}</nav>
+        <nav aria-label="Principal" className="hidden items-center gap-8 md:flex">{nav}</nav>
 
         <div className="hidden items-center gap-2 md:flex">
           <LocaleSwitch />
+          {account.isAdmin && <Button variant="ghost" size="icon" asChild title="Analytics"><Link to="/admin/analytics" aria-label="Analytics"><ShieldCheck className="h-4 w-4" /></Link></Button>}
           {accountLink}
         </div>
 
@@ -64,10 +65,10 @@ export function SiteHeader() {
 
       {open && (
         <div className="border-t border-border bg-background px-4 py-4 md:hidden">
-          <nav className="flex flex-col gap-1" onClick={() => setOpen(false)}>
+          <nav aria-label="Mobile" className="flex flex-col gap-3" onClick={() => setOpen(false)}>
             {nav}
           </nav>
-          <div className="mt-3 flex items-center justify-between">
+          <div className="mt-6 flex items-center justify-between" onClick={() => setOpen(false)}>
             <LocaleSwitch />
             {accountLink}
           </div>

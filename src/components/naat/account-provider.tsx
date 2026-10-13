@@ -1,0 +1,39 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { useRouter } from '@tanstack/react-router';
+import type { User } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
+import { getAccount } from '@/lib/account.functions';
+
+const AccountContext = createContext<{ user: User | null; ready: boolean; isAdmin: boolean; displayName: string; signOut: () => Promise<void> }>({ user: null, ready: false, isAdmin: false, displayName: '', signOut: async () => {} });
+export const useAccount = () => useContext(AccountContext);
+export function AccountProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [ready, setReady] = useState(false);
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const readAccount = useServerFn(getAccount);
+  useEffect(() => {
+    let active = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      setUser(session?.user ?? null);
+      setReady(true);
+      if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) {
+        void router.invalidate();
+        if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
+      }
+    });
+    void supabase.auth.getUser().then(({ data }) => { if (active) { setUser(data.user); setReady(true); } });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [queryClient, router]);
+  const account = useQuery({ queryKey: ['account', user?.id], enabled: !!user, queryFn: () => readAccount(), retry: false });
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await router.navigate({ to: '/auth', replace: true });
+  }
+  return <AccountContext.Provider value={{ user, ready, isAdmin: account.data?.isAdmin ?? false, displayName: account.data?.displayName ?? '', signOut }}>{children}</AccountContext.Provider>;
+}

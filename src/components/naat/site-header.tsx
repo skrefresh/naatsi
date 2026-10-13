@@ -6,6 +6,7 @@ import { LocaleSwitch } from "./locale-switch";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { useAccount } from "./account-provider";
 
 const linkClass =
   "border-b border-transparent py-1 text-sm font-semibold text-muted-foreground transition-colors hover:border-foreground hover:text-foreground";
@@ -13,6 +14,8 @@ const linkClass =
 export function SiteHeader() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const account = useAccount();
+  const accountLink = <Button variant="outline" size="sm" asChild><Link to={account.user ? "/account" : "/auth"}>{account.user ? (account.displayName || (t("nav.signin") === "Sign in" ? "Account" : "Mi cuenta")) : t("nav.signin")}</Link></Button>;
 
   const nav = (
     <>
@@ -39,13 +42,11 @@ export function SiteHeader() {
           <NaatLogo size="md" />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">{nav}</nav>
+        <nav className="hidden items-center gap-8 md:flex">{nav}</nav>
 
         <div className="hidden items-center gap-2 md:flex">
           <LocaleSwitch />
-          <Button variant="default" size="sm">
-            {t("nav.signin")}
-          </Button>
+          {accountLink}
         </div>
 
         <Button
@@ -68,9 +69,7 @@ export function SiteHeader() {
           </nav>
           <div className="mt-3 flex items-center justify-between">
             <LocaleSwitch />
-            <Button size="sm">
-              {t("nav.signin")}
-            </Button>
+            {accountLink}
           </div>
         </div>
       )}

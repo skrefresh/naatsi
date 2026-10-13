@@ -3,8 +3,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 export type Locale = "es" | "en";
 
-// Spanish is the primary language. Keys are grouped by surface so a third
-// locale (pt) can be added later by copying the `es` block.
 const dictionary = {
   es: {
     "nav.search": "Buscar",
@@ -61,9 +59,9 @@ const dictionary = {
     "results.how.text":
       "NAAT compara información de múltiples fuentes e inteligencias para identificar coincidencias, diferencias y evidencia relevante.",
     "results.followup": "¿Alguna otra duda? Pregunta de seguimiento:",
-    "results.consensus.variations": "Matices y diferencias",
-    "results.consensus.points": "Puntos de coincidencia",
     "results.consensus.summary": "Consenso de Inteligencia",
+    "results.consensus.points": "Puntos de coincidencia",
+    "results.consensus.variations": "Matices y diferencias",
     "results.open": "Abrir fuente",
     "results.agrees": "Coincide en",
     "results.differs": "Difiere en",
@@ -178,12 +176,9 @@ const dictionary = {
     "results.how.text":
       "NAAT compares information from multiple sources and intelligences to identify agreement, differences and relevant evidence.",
     "results.followup": "Any other questions? Ask a follow-up:",
-    "results.consensus.variations": "Nuances and differences",
-    "results.consensus.points": "Agreed points",
     "results.consensus.summary": "Intelligence Consensus",
-    "results.consensus.variations": "Matices y diferencias",
-    "results.consensus.points": "Puntos de coincidencia",
-    "results.consensus.summary": "Consenso de Inteligencia",
+    "results.consensus.points": "Agreed points",
+    "results.consensus.variations": "Nuances and differences",
     "results.open": "Open source",
     "results.agrees": "Agrees on",
     "results.differs": "Differs on",

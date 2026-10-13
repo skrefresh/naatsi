@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "@/lib/i18n";
 import { SiteHeader } from "@/components/naat/site-header";
 import { SiteFooter } from "@/components/naat/site-footer";
+import { AccountProvider } from "@/components/naat/account-provider";
 
 function NotFoundComponent() {
   return (
@@ -130,6 +131,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
+        <AccountProvider>
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
           <main className="flex-1">
@@ -138,6 +140,7 @@ function RootComponent() {
           </main>
           <SiteFooter />
         </div>
+        </AccountProvider>
       </I18nProvider>
     </QueryClientProvider>
   );

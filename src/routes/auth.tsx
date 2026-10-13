@@ -9,6 +9,7 @@ import { useAccount } from '@/components/naat/account-provider';
 import { supabase } from '@/integrations/supabase/client';
 import { useI18n } from '@/lib/i18n';
 import { pageHead } from '@/lib/page-head';
+import { lovable } from '@/integrations/lovable';
 
 export const Route = createFileRoute('/auth')({ head: () => pageHead('Acceso privado', 'Acceso seguro a tu cuenta de NAAT.', true), component: AuthPage });
 function AuthPage() {
@@ -36,6 +37,12 @@ function AuthPage() {
     } catch { setMessage(es ? 'No pudimos completar la solicitud. Revisa tus datos o inténtalo de nuevo.' : 'Unable to complete the request. Check your details or try again.'); }
     finally { setBusy(false); }
   }
+  async function googleLogin() {
+    setBusy(true); setMessage('');
+    try { const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: `${window.location.origin}/auth` }); if (result.error) throw result.error; if (!result.redirected) await navigate({ to: '/account' }); }
+    catch { setMessage(es ? 'No se pudo iniciar sesión con Google.' : 'Google sign-in could not be completed.'); }
+    finally { setBusy(false); }
+  }
   return <div className="mx-auto max-w-md px-6 py-16">
     <NaatFullLockup className="mb-10 max-w-48" />
     <LockKeyhole className="mb-4 h-6 w-6 text-brand" />
@@ -48,6 +55,7 @@ function AuthPage() {
       <Button disabled={busy} className="h-11 w-full" type="submit">{busy ? '…' : mode === 'login' ? (es ? 'Iniciar sesión' : 'Sign in') : mode === 'signup' ? (es ? 'Crear cuenta' : 'Create account') : (es ? 'Enviar enlace' : 'Send reset link')}<ArrowRight /></Button>
     </form>
     <div className="mt-4 flex flex-wrap justify-between gap-2"><Button variant="link" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setMessage(''); }}>{mode === 'signup' ? (es ? 'Ya tengo cuenta' : 'Already registered') : (es ? 'Crear cuenta' : 'Create account')}</Button><Button variant="link" onClick={() => { setMode('forgot'); setMessage(''); }}>{es ? 'Olvidé mi contraseña' : 'Forgot password'}</Button></div>
+    <div className="mt-6 border-t border-border pt-6"><Button variant="outline" className="h-11 w-full" disabled={busy} onClick={googleLogin}>{es ? 'Continuar con Google' : 'Continue with Google'}</Button></div>
     </>}
     {message && <p role="status" className="mt-6 border-l-2 border-brand pl-4 text-sm leading-relaxed">{message}</p>}
   </div>;

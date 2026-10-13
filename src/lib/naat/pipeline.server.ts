@@ -167,21 +167,21 @@ export async function runNaatSearch(question: string, previousQuestion?: string)
   const startedAt = Date.now();
   const displayQuestion = question;
   if (previousQuestion) question = `Previous question for context: ${previousQuestion}\nFollow-up question: ${question}`;
-  const plan = planQuery(question);
+  const plan = planQuery(displayQuestion);
   const { sources, providerErrors } = await retrieveSources(question, plan);
   const drafts = await collectPerspectives(question, plan.language, sources);
   const okDrafts = drafts.filter((d) => d.status === "ok");
 
   try {
     const generated = await generateGroundedAnswer(
-      question: displayQuestion,
+      question,
       plan.language,
       sources,
       okDrafts.map((d) => ({ label: d.providerLabel, text: d.text })),
     );
     return {
       id: crypto.randomUUID(),
-      question,
+      question: displayQuestion,
       language: plan.language,
       headline: generated.answer.headline,
       paragraphs: generated.answer.paragraphs,

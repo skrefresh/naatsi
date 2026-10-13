@@ -69,7 +69,7 @@ function SearchResults() {
       <SearchBox
         value={draft}
         onChange={setDraft}
-        onSubmit={(question) => navigate({ to: "/buscar", search: { q: question } })}
+        onSubmit={(question) => navigate({ to: "/buscar", search: { q: question, context: '' } })}
         size="sm"
         busy={query.isFetching}
       />

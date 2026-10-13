@@ -8,8 +8,10 @@
 - [x] Verify a live question end to end and confirm the build is healthy.
 
 ## October 13 UX and private analytics
-- [ ] Apply reference/document improvements to search, transparency, mobile results and navigation.
-- [ ] Add account profiles and server-authorized administrator access.
-- [ ] Build the interactive globe and all analytics views with honest unavailable/demo states.
-- [ ] Add secure GA4 reports integration; connect credentials when supplied.
-- [ ] Verify public search, responsive layouts, legal links and access denial.
+- [x] Apply reference/document improvements to search, transparency, mobile results and navigation.
+- [x] Add account profiles and server-authorized administrator access.
+- [x] Build the interactive globe and all analytics views with honest unavailable/demo states.
+- [x] Add the secure GA4 reports bridge and setup requirements.
+- [ ] Connect GA4 measurement/report credentials and consent-aware tracking — blocked: analytics connection declined and service credentials unavailable.
+- [ ] Verify authenticated administrator access end to end — blocked: no confirmed account or approved administrator exists.
+- [x] Verify public search, responsive layouts, legal links and signed-out access denial.

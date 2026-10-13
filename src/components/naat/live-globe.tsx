@@ -39,8 +39,8 @@ function Network({ palette, paused, onSelect }: { palette: Palette; paused: bool
       child.position.copy(routes[i].getPoint((elapsed.current * 0.14 + i * 0.18) % 1));
     });
   });
-  return <group rotation={[0.13, Math.PI * 0.57, 0.03]}>
-    <mesh><sphereGeometry args={[1, 64, 48]} /><meshStandardMaterial map={texture} roughness={0.85} metalness={0.08} /></mesh>
+  return <group rotation={[0.13, 0.15, 0.03]}>
+    <mesh><sphereGeometry args={[1, 64, 48]} /><meshStandardMaterial map={texture} emissiveMap={texture} emissive={palette.light} emissiveIntensity={0.2} roughness={0.85} metalness={0.08} /></mesh>
     <mesh><sphereGeometry args={[1.005, 36, 18]} /><meshBasicMaterial color={palette.line} wireframe transparent opacity={0.075} /></mesh>
     {geometries.map((geometry, i) => <mesh key={i} geometry={geometry}><meshBasicMaterial color={palette.line} transparent opacity={0.65} /></mesh>)}
     {PLACES.map(place => <group key={place.name} position={position(place.lat, place.lon)}>
@@ -81,7 +81,7 @@ export default function LiveGlobe({ es }: { es: boolean }) {
   };
   return <div ref={host} className="live-earth" aria-label={label('Interactive globe of Latin America', 'Globo interactivo de Latinoamérica')}>
     {palette && !failed && <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.12, 3.4], fov: 42 }} frameloop={visible ? 'always' : 'never'} gl={{ antialias: true, alpha: true }} fallback={<p role="status">{label('3D is unavailable on this device.', '3D no disponible en este dispositivo.')}</p>}>
-      <ambientLight intensity={1.15} color={palette.light} />
+      <ambientLight intensity={1.7} color={palette.light} />
       <directionalLight position={[2, 3, 4]} intensity={2.2} color={palette.light} />
       <Suspense fallback={null}>
         <Environment resolution={64}><Lightformer intensity={0.8} position={[0, 3, 3]} scale={[4, 4, 1]} color={palette.light} /></Environment>

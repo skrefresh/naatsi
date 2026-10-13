@@ -25,7 +25,7 @@ function Network({ palette, paused, onSelect }: { palette: Palette; paused: bool
   const texture = useTexture(earthAsset.url); texture.colorSpace = THREE.SRGBColorSpace;
   const pulse = useRef<THREE.Group>(null);
   const routes = useMemo(() => PLACES.slice(1).map(place => {
-    const start = position(PLACES[0].lat, PLACES[0].lon), end = position(place.lat, place.lon);
+    const start = position(19.43, -99.13), end = position(place.lat, place.lon);
     const midpoint = start.clone().add(end).normalize().multiplyScalar(1.25);
     return new THREE.QuadraticBezierCurve3(start, midpoint, end);
   }), []);
@@ -36,7 +36,8 @@ function Network({ palette, paused, onSelect }: { palette: Palette; paused: bool
     if (paused) return;
     elapsed.current += Math.min(delta, 0.05);
     pulse.current?.children.forEach((child, i) => {
-      child.position.copy(routes[i].getPoint((elapsed.current * 0.14 + i * 0.18) % 1));
+      const route = routes[i];
+      if (route) child.position.copy(route.getPoint((elapsed.current * 0.14 + i * 0.18) % 1));
     });
   });
   return <group rotation={[0.13, 0.15, 0.03]}>
@@ -67,7 +68,7 @@ export default function LiveGlobe({ es }: { es: boolean }) {
     setPalette({ light: style.getPropertyValue('--earth-light').trim(), line: style.getPropertyValue('--earth-line').trim(), node: style.getPropertyValue('--earth-node').trim() });
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => { setReduced(media.matches); setPaused(media.matches); }; update(); media.addEventListener('change', update);
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting)); observer.observe(el);
+    const observer = new IntersectionObserver(([entry]) => { if (entry) setVisible(entry.isIntersecting); }); observer.observe(el);
     const contextLost = (event: Event) => { event.preventDefault(); setFailed(true); };
     el.addEventListener('webglcontextlost', contextLost, true);
     return () => { media.removeEventListener('change', update); observer.disconnect(); el.removeEventListener('webglcontextlost', contextLost, true); document.body.style.cursor = ''; };

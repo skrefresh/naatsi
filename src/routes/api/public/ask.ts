@@ -7,7 +7,7 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
-const input = z.object({ question: z.string().trim().min(3).max(MAX_QUESTION_LENGTH) });
+const input = z.object({ question: z.string().trim().min(3).max(MAX_QUESTION_LENGTH), previousQuestion: z.string().trim().min(3).max(MAX_QUESTION_LENGTH).optional() });
 
 // Public answer endpoint used by the static (Hostinger) build of the site.
 export const Route = createFileRoute("/api/public/ask")({
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/public/ask")({
         if (!parsed.success) return Response.json({ error: "invalid_question" }, { status: 400, headers: cors });
         try {
           const { runNaatSearch } = await import("@/lib/naat/pipeline.server");
-          return Response.json(await runNaatSearch(parsed.data.question), { headers: cors });
+          return Response.json(await runNaatSearch(parsed.data.question, parsed.data.previousQuestion), { headers: cors });
         } catch {
           return Response.json({ error: "answer_failed" }, { status: 502, headers: cors });
         }

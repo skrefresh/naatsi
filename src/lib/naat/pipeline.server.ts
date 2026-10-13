@@ -163,9 +163,11 @@ async function retrieveSources(question: string, plan: QueryPlan) {
   return { sources, providerErrors };
 }
 
-export async function runNaatSearch(question: string): Promise<NaatAnswer> {
+export async function runNaatSearch(question: string, previousQuestion?: string): Promise<NaatAnswer> {
   const startedAt = Date.now();
-  const plan = planQuery(question);
+  const displayQuestion = question;
+  if (previousQuestion) question = `Previous question for context: ${previousQuestion}\nFollow-up question: ${question}`;
+  const plan = planQuery(displayQuestion);
   const { sources, providerErrors } = await retrieveSources(question, plan);
   const drafts = await collectPerspectives(question, plan.language, sources);
   const okDrafts = drafts.filter((d) => d.status === "ok");
@@ -179,7 +181,7 @@ export async function runNaatSearch(question: string): Promise<NaatAnswer> {
     );
     return {
       id: crypto.randomUUID(),
-      question,
+      question: displayQuestion,
       language: plan.language,
       headline: generated.answer.headline,
       paragraphs: generated.answer.paragraphs,

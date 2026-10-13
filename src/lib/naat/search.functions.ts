@@ -4,13 +4,14 @@ import { MAX_QUESTION_LENGTH, type NaatAnswer } from "./types";
 
 const searchInput = z.object({
   question: z.string().trim().min(3).max(MAX_QUESTION_LENGTH),
+  previousQuestion: z.string().trim().min(3).max(MAX_QUESTION_LENGTH).optional(),
 });
 
 export const naatSearch = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => searchInput.parse(data))
   .handler(async ({ data }): Promise<NaatAnswer> => {
     const { runNaatSearch } = await import("./pipeline.server");
-    return runNaatSearch(data.question);
+    return runNaatSearch(data.question, data.previousQuestion);
   });
 
 export const naatFeedback = createServerFn({ method: "POST" })

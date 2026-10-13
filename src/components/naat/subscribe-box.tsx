@@ -1,4 +1,5 @@
 import { CheckCircle2, Mail, Rocket } from "lucide-react";
+import { Link } from '@tanstack/react-router';
 import { useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,7 @@ export function SubscribeBox() {
         )}
         {state === "invalid" && <p className="mt-2 text-sm text-warning">{t("sub.invalid")}</p>}
         {state === "error" && <p className="mt-2 text-sm text-warning">{t("sub.error")}</p>}
+        <p className="mt-3 text-xs text-muted-foreground">{locale === 'es' ? 'Solo novedades de NAAT. Consulta nuestro ' : 'NAAT updates only. Read our '}<Link to="/privacidad" className="underline underline-offset-4">{locale === 'es' ? 'aviso de privacidad' : 'privacy notice'}</Link>.</p>
 
         <p className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
           <Mail className="h-4 w-4" /> {t("sub.contact")}{" "}

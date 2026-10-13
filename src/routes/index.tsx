@@ -38,7 +38,7 @@ function Home() {
   const [question, setQuestion] = useState("");
 
   function ask(value: string) {
-    navigate({ to: "/buscar", search: { q: value } });
+    navigate({ to: "/buscar", search: { q: value, context: '' } });
   }
 
   return (

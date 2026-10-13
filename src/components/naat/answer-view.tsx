@@ -196,9 +196,9 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">{perspective.summary}</p>
-                <p className="mt-4 text-xs font-bold uppercase tracking-wider text-verified">
+                {perspective.agrees.length > 0 && <p className="mt-4 text-xs font-bold text-verified">
                   {t("results.agrees")}
-                </p>
+                </p>}
                 <ul className="mt-1.5 space-y-1.5 text-sm text-foreground/90">
                   {perspective.agrees.map((item) => (
                     <li key={item} className="flex gap-2">

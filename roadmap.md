@@ -1,5 +1,11 @@
 # Redesign roadmap
 
+## Full website redesign and administrator
+- [ ] Apply the dark living design to navigation, all content pages, search/results and account journey.
+- [ ] Place the supplied white logo on dark surfaces and update the favicon.
+- [ ] Create the requested account with the highest existing administrator permission and verify sign-in/access.
+- [ ] Verify the full public search journey and desktop/mobile page layouts.
+
 ## Living homepage
 - [x] Add a public interactive 3D globe and reference-inspired animated homepage.
 - [x] Verify globe motion, drag, zoom, search and mobile layout.

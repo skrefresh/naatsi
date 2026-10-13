@@ -197,3 +197,16 @@
 @utility text-balance-tight {
   text-wrap: balance;
 }
+
+.analytics-theme {
+  --background: oklch(0.17 0.034 255);
+  --card: oklch(0.22 0.036 255);
+  --verified: oklch(0.78 0.12 183);
+  --verified-soft: oklch(0.25 0.05 183);
+  --primary: oklch(0.68 0.18 254);
+  --primary-foreground: oklch(0.99 0 0);
+  --globe-marker: #46d5ca;
+  --globe-grid: #78bce5;
+}
+
+.globe-stage canvas { display: block; }

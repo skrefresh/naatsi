@@ -10,7 +10,8 @@
 <!-- LOVABLE:END -->
 
 - Homepage provider branding uses local `simple-icons` SVG paths; this keeps logos crisp without runtime image requests.
-- The visual system uses a focused single-column structure with flat surfaces, fine rules, and the official logo's navy, cyan, green, blue, and violet palette; this keeps every route consistent and minimal.
+- The shared shell owns the default dark theme and consistent navigation, while content, results and account surfaces use semantic global tokens; this keeps the complete journey visually cohesive.
+- Dark-surface branding uses one shared uploaded asset through the logo components; this prevents inconsistent header, footer and hero treatments.
 - Visitor answers use a public server function backed by server-only AI Gateway and source-retrieval modules; this protects credentials while keeping the question form account-free.
 - Answers cross-check independent drafts from external AI providers (server-only keys, failures marked unavailable) before a Lovable AI judge writes the final answer; one provider outage never blocks an answer.
 - Account profiles and roles are separate, with no client role mutation; privileged analytics RPCs validate the caller's role via their RLS-scoped client before contacting providers.

@@ -27,13 +27,13 @@ export function SubscribeBox() {
   }
 
   return (
-    <section id="suscribirse" className="overflow-hidden rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-12">
+    <section id="suscribirse" className="py-4">
       <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/25 px-3 py-1 text-xs font-bold uppercase tracking-wider">
+        <span className="inline-flex items-center gap-2 text-xs font-bold text-brand">
           <Rocket className="h-3.5 w-3.5" /> {t("sub.badge")}
         </span>
-        <h2 className="mt-4 font-display text-3xl font-bold sm:text-4xl">{t("sub.title")}</h2>
-        <p className="mt-3 text-sm text-primary-foreground/75 sm:text-base">{t("sub.body")}</p>
+        <h2 className="mt-4 font-display text-xl font-semibold sm:text-2xl">{t("sub.title")}</h2>
+        <p className="mt-3 text-sm text-muted-foreground">{t("sub.body")}</p>
 
         {state === "ok" ? (
           <p className="mt-8 flex items-center gap-2 font-bold">
@@ -62,9 +62,9 @@ export function SubscribeBox() {
         {state === "invalid" && <p className="mt-2 text-sm text-warning">{t("sub.invalid")}</p>}
         {state === "error" && <p className="mt-2 text-sm text-warning">{t("sub.error")}</p>}
 
-        <p className="mt-6 flex items-center gap-2 text-sm text-primary-foreground/75">
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
           <Mail className="h-4 w-4" /> {t("sub.contact")}{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-primary-foreground underline-offset-4 hover:underline">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-foreground underline-offset-4 hover:underline">
             {CONTACT_EMAIL}
           </a>
         </p>

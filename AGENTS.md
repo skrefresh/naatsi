@@ -13,3 +13,7 @@
 - The visual system uses a focused single-column structure with flat surfaces, fine rules, and the official logo's navy, cyan, green, blue, and violet palette; this keeps every route consistent and minimal.
 - Visitor answers use a public server function backed by server-only AI Gateway and source-retrieval modules; this protects credentials while keeping the question form account-free.
 - Answers cross-check independent drafts from external AI providers (server-only keys, failures marked unavailable) before a Lovable AI judge writes the final answer; one provider outage never blocks an answer.
+- Account profiles and roles are separate, with no client role mutation; privileged analytics RPCs validate the caller's role via their RLS-scoped client before contacting providers.
+- Private routes live under the client-only authenticated layout; shared account state has one root auth subscriber and clears protected query caches on sign-out.
+- GA4 reporting uses a server-only Web Crypto service-account bridge and client query caching; missing credentials return unavailable metrics, never simulated visitors.
+- The Three.js analytics globe is dynamically imported after hydration and plots aggregate country centroids only; visitor identity and raw questions never enter analytics reports.

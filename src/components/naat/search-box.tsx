@@ -1,4 +1,4 @@
-import { ArrowRight, Mic, Search } from "lucide-react";
+import { ArrowRight, LoaderCircle, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -46,7 +46,7 @@ export function SearchBox({
         className={cn(
           "group flex items-center gap-2 border border-border bg-card transition-all",
           "focus-within:border-foreground focus-within:shadow-focus",
-          large ? "rounded-lg p-2 pl-4 sm:pl-5" : "rounded-md p-1.5 pl-3",
+          large ? "rounded-lg p-2 pl-4 sm:pl-5" : "rounded-md p-2 pl-3",
         )}
       >
         <Search
@@ -58,6 +58,7 @@ export function SearchBox({
           onChange={(event) => onChange(event.target.value)}
           placeholder={t("search.placeholder")}
           maxLength={MAX_QUESTION_LENGTH}
+          disabled={busy}
           autoFocus={autoFocus}
           aria-label={t("search.placeholder")}
           className={cn(
@@ -66,28 +67,19 @@ export function SearchBox({
           )}
         />
         <Button
-          variant="ghost"
-          size="icon"
-          type="button"
-          title={t("search.voice")}
-          aria-label={t("search.voice")}
-          className="hidden shrink-0 text-muted-foreground sm:inline-flex"
-        >
-          <Mic className="h-4 w-4" />
-        </Button>
-        <Button
           type="submit"
           disabled={busy}
           className={cn(
             "shrink-0 bg-search-action text-search-action-foreground hover:bg-search-action/85",
-            large ? "h-11 w-11 px-0 sm:h-12 sm:w-12" : "h-9 px-3 text-xs",
+            large ? "h-11 px-3 sm:h-12 sm:px-4" : "h-11 px-3 text-xs",
           )}
         >
-          <span className={large ? "sr-only" : "hidden md:inline"}>{t("search.button")}</span>
-          <ArrowRight className="h-4 w-4" />
+          <span className="hidden sm:inline">{t("search.button")}</span>
+          <span className="sr-only sm:hidden">{t("search.button")}</span>
+          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
         </Button>
       </div>
-      {error && <p className="mt-2 pl-4 text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="mt-2 pl-4 text-sm text-destructive">{error}</p>}
     </form>
   );
 }

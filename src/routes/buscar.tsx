@@ -13,6 +13,7 @@ import type { NaatAnswer } from "@/lib/naat/types";
 export const Route = createFileRoute("/buscar")({
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search["q"] === "string" ? (search["q"] as string).slice(0, 500) : "",
+    context: typeof search['context'] === 'string' ? search['context'].slice(0, 500) : '',
   }),
   head: () => ({
     meta: [
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/buscar")({
 });
 
 function SearchResults() {
-  const { q } = Route.useSearch();
+  const { q, context } = Route.useSearch();
   const { t } = useI18n();
   const navigate = useNavigate();
   const search = useServerFn(naatSearch);
@@ -45,15 +46,15 @@ function SearchResults() {
   useEffect(() => setDraft(q), [q]);
 
   const query = useQuery({
-    queryKey: ["naat-search", q],
+    queryKey: ["naat-search", q, context],
     enabled: q.trim().length >= 3,
     queryFn: async () => {
       const remote = import.meta.env['VITE_NAAT_API_URL'] as string | undefined;
-      if (!remote) return search({ data: { question: q.trim() } });
+      if (!remote) return search({ data: { question: q.trim(), previousQuestion: context || undefined } });
       const res = await fetch(remote, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q.trim() }),
+        body: JSON.stringify({ question: q.trim(), previousQuestion: context || undefined }),
       });
       if (!res.ok) throw new Error("answer_failed");
       return (await res.json()) as NaatAnswer;
@@ -113,8 +114,8 @@ function SearchResults() {
               onChange={setFollowup}
               onSubmit={(question) => {
                 setFollowup('');
-                navigate({ to: "/buscar", search: { q: question } });
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                navigate({ to: "/buscar", search: { q: question, context: q } });
+                window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
               }}
               size="lg"
               busy={query.isFetching}

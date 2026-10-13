@@ -136,7 +136,44 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
         )}
       </section>
 
-      {/* Perspectives */}
+      
+      {/* Consensus Summary */}
+      <section className="rounded-2xl bg-brand-soft/30 p-6 border border-brand/10">
+        <div className="flex items-center gap-2 mb-4">
+          <Sparkles className="h-5 w-5 text-brand" />
+          <h2 className="font-display text-base font-bold text-foreground">
+            {t("results.consensus.summary")}
+          </h2>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-verified mb-2">{t("results.consensus.points")}</h4>
+            <ul className="space-y-2 text-sm text-foreground/90">
+              {available[0]?.agrees.slice(0, 3).map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span className="mt-1.5 h-1 w-2 shrink-0 rounded-full bg-verified" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {available.some(p => p.differs.length > 0) && (
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-warning mb-2">{t("results.consensus.variations")}</h4>
+              <ul className="space-y-2 text-sm text-foreground/90">
+                {available.flatMap(p => p.differs).slice(0, 3).map((item) => (
+                  <li key={item} className="flex gap-2">
+                    <span className="mt-1.5 h-1 w-2 shrink-0 rounded-full bg-warning" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Perspectives %}
       <section>
         <SectionTitle>{t("results.perspectives")}</SectionTitle>
         {available.length > 0 ? (
@@ -144,7 +181,8 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             {available.map((perspective) => (
               <div key={perspective.provider} className="border-b border-border py-6">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-foreground">
+                  <h3 className="font-display text-base font-bold text-foreground flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-brand/40" />
                     {perspective.providerLabel}
                   </h3>
                   <span className="text-xs text-muted-foreground">
@@ -221,3 +259,4 @@ function Chip({ children }: { children: React.ReactNode }) {
     </span>
   );
 }
+

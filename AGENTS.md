@@ -17,3 +17,4 @@
 - Private routes live under the client-only authenticated layout; shared account state has one root auth subscriber and clears protected query caches on sign-out.
 - GA4 reporting uses a server-only Web Crypto service-account bridge and client query caching; missing credentials return unavailable metrics, never simulated visitors.
 - The Three.js analytics globe is dynamically imported after hydration and plots aggregate country centroids only; visitor identity and raw questions never enter analytics reports.
+- The public homepage globe uses a dynamically imported React Three Fiber scene with OrbitControls and illustrative geographic routes, not traffic data; this keeps browser-only rendering isolated and avoids implying analytics activity.

@@ -114,7 +114,7 @@ function SearchResults() {
               onChange={setFollowup}
               onSubmit={(question) => {
                 setFollowup('');
-                navigate({ to: "/buscar", search: { q: question, context: q } });
+                navigate({ to: "/buscar", search: { q: question, context: context || q } });
                 window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
               }}
               size="lg"

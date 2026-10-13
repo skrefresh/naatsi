@@ -40,6 +40,7 @@ function SearchResults() {
   const navigate = useNavigate();
   const search = useServerFn(naatSearch);
   const [draft, setDraft] = useState(q);
+  const [followup, setFollowup] = useState('');
 
   useEffect(() => setDraft(q), [q]);
 
@@ -108,10 +109,10 @@ function SearchResults() {
           <div className="mt-16 border-t border-border pt-10">
             <h3 className="mb-4 font-display text-lg font-bold text-foreground">{t("results.followup")}</h3>
             <SearchBox
-              value={draft}
-              onChange={setDraft}
+              value={followup}
+              onChange={setFollowup}
               onSubmit={(question) => {
-                setDraft(question);
+                setFollowup('');
                 navigate({ to: "/buscar", search: { q: question } });
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}

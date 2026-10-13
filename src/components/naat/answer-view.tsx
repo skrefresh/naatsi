@@ -1,4 +1,6 @@
-import { ArrowDown, ExternalLink, Sparkles } from "lucide-react";
+import { ArrowDown, Check, Copy, ExternalLink, Sparkles } from "lucide-react";
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useI18n } from "@/lib/i18n";
 import type { AgreementLevel, NaatAnswer } from "@/lib/naat/types";
 import { cn } from "@/lib/utils";
@@ -32,9 +34,15 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 export function AnswerView({ answer }: { answer: NaatAnswer }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const [copied, setCopied] = useState(false);
   const hasSources = answer.sources.length > 0;
   const available = answer.perspectives.filter((p) => p.status === "ok");
+  const differences = [...new Set(available.flatMap(p => p.differs))];
+  const shared = [...new Set(available.flatMap(p => p.agrees))].filter(point => available.filter(p => p.agrees.includes(point)).length >= 2);
+  async function copyAnswer() {
+    try { await navigator.clipboard.writeText([answer.headline, ...answer.paragraphs, ...answer.keyPoints, ...answer.sources.map(s => s.url)].join('\n\n')); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
+  }
 
   return (
     <div className="space-y-10">
@@ -54,7 +62,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionTitle>{t("results.answer")}</SectionTitle>
-          <AgreementBadge level={answer.agreementLevel} />
+          <div className="flex items-center gap-2"><AgreementBadge level={answer.agreementLevel} /><Button variant="ghost" size="icon" aria-label={locale === 'es' ? 'Copiar respuesta' : 'Copy answer'} title={locale === 'es' ? 'Copiar respuesta' : 'Copy answer'} onClick={copyAnswer}>{copied ? <Check /> : <Copy />}</Button></div>
         </div>
         <article className="mt-4 border-y border-border py-6 sm:py-8">
           <h3 className="font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
@@ -97,8 +105,8 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
       </section>
 
       {/* Sources */}
-      <section>
-        <SectionTitle>{t("results.sources")}</SectionTitle>
+      <details className="border-y border-border py-4" open={hasSources && answer.sources.length <= 3}>
+        <summary className="cursor-pointer text-sm font-bold">{t("results.sources")} <span className="ml-2 text-muted-foreground">({answer.sources.length})</span></summary>
         {hasSources ? (
           <div className="mt-4 border-t border-border">
             {answer.sources.map((source) => (
@@ -111,7 +119,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
               >
                 <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                   <img
-                    src={`https://www.google.com/s2/favicons?domain=${source.domain}&sz=32`}
+                    src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(source.domain)}&sz=32`}
                     alt=""
                     className="h-4 w-4 rounded"
                     loading="lazy"
@@ -134,11 +142,10 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             {t("empty.sources")}
           </p>
         )}
-      </section>
+      </details>
 
-      
       {/* Consensus Summary */}
-      <section className="rounded-2xl bg-brand-soft/30 p-6 border border-brand/10">
+      {(shared.length > 0 || differences.length > 0) && <section className="border-y border-border py-6">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles className="h-5 w-5 text-brand" />
           <h2 className="font-display text-base font-bold text-foreground">
@@ -149,7 +156,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-verified mb-2">{t("results.consensus.points")}</h4>
             <ul className="space-y-2 text-sm text-foreground/90">
-              {available[0]?.agrees.slice(0, 3).map((item) => (
+              {shared.slice(0, 4).map((item) => (
                 <li key={item} className="flex gap-2">
                   <span className="mt-1.5 h-1 w-2 shrink-0 rounded-full bg-verified" />
                   {item}
@@ -157,11 +164,11 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
               ))}
             </ul>
           </div>
-          {available.some(p => p.differs.length > 0) && (
+          {differences.length > 0 && (
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-warning mb-2">{t("results.consensus.variations")}</h4>
               <ul className="space-y-2 text-sm text-foreground/90">
-                {available.flatMap(p => p.differs).slice(0, 3).map((item) => (
+                {differences.slice(0, 4).map((item) => (
                   <li key={item} className="flex gap-2">
                     <span className="mt-1.5 h-1 w-2 shrink-0 rounded-full bg-warning" />
                     {item}
@@ -171,11 +178,10 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             </div>
           )}
         </div>
-      </section>
+      </section>}
 
-      {/* Perspectives %}
-      <section>
-        <SectionTitle>{t("results.perspectives")}</SectionTitle>
+      <details className="border-y border-border py-4">
+        <summary className="cursor-pointer text-sm font-bold">{t("results.perspectives")} <span className="ml-2 text-muted-foreground">({available.length}/{answer.perspectives.length})</span></summary>
         {available.length > 0 ? (
           <div className="mt-4 border-t border-border">
             {available.map((perspective) => (
@@ -224,7 +230,8 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             {t("empty.perspectives")}
           </p>
         )}
-      </section>
+        {answer.perspectives.filter(p => p.status !== 'ok').map(p => <p key={p.provider} className="mt-3 text-xs text-muted-foreground">{p.providerLabel} · {locale === 'es' ? 'No disponible en esta búsqueda' : 'Unavailable for this search'}</p>)}
+      </details>
 
       {/* Synthesis explainer */}
       <section>
@@ -234,7 +241,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
             <Chip>{t("results.sources")}</Chip>
             <ArrowDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <div className="flex flex-wrap justify-center gap-2">
-              {answer.perspectives.map((perspective) => (
+              {available.map((perspective) => (
                 <Chip key={perspective.provider}>{perspective.providerLabel}</Chip>
               ))}
             </div>

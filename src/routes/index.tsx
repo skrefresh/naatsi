@@ -162,3 +162,4 @@ function TrustCard({ icon: Icon, tone, title, body }: { icon: typeof Search; ton
     </article>
   );
 }
+

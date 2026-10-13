@@ -62,7 +62,8 @@ function SearchResults() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-10 sm:px-6 sm:pt-14">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+      <div className="sticky top-[64px] z-30 -mx-4 bg-background/95 px-4 py-4 backdrop-blur-md sm:top-[80px] sm:-mx-6 sm:px-6">
       <SearchBox
         value={draft}
         onChange={setDraft}
@@ -70,6 +71,7 @@ function SearchResults() {
         size="sm"
         busy={query.isFetching}
       />
+    </div>
 
       {q.trim().length < 3 && (
         <p className="mt-6 border-l-2 border-brand py-2 pl-4 text-sm text-muted-foreground">
@@ -103,8 +105,23 @@ function SearchResults() {
           <div className="mt-6">
             <AnswerView answer={query.data} />
           </div>
+          <div className="mt-16 border-t border-border pt-10">
+            <h3 className="mb-4 font-display text-lg font-bold text-foreground">{t("results.followup")}</h3>
+            <SearchBox
+              value={draft}
+              onChange={setDraft}
+              onSubmit={(question) => {
+                setDraft(question);
+                navigate({ to: "/buscar", search: { q: question } });
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              size="lg"
+              busy={query.isFetching}
+            />
+          </div>
         </div>
       )}
     </div>
   );
 }
+

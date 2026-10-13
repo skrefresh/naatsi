@@ -59,6 +59,8 @@ const dictionary = {
     "results.perspectives": "Perspectivas de las inteligencias",
     "results.how": "¿Cómo llegó NAAT a esta respuesta?",
     "results.how.text":
+    "results.followup": "Any other questions? Ask a follow-up:",
+    "results.followup": "¿Alguna otra duda? Pregunta de seguimiento:",
       "NAAT compara información de múltiples fuentes e inteligencias para identificar coincidencias, diferencias y evidencia relevante.",
     "results.open": "Abrir fuente",
     "results.agrees": "Coincide en",
@@ -172,6 +174,8 @@ const dictionary = {
     "results.perspectives": "AI perspectives",
     "results.how": "How did NAAT reach this answer?",
     "results.how.text":
+    "results.followup": "Any other questions? Ask a follow-up:",
+    "results.followup": "¿Alguna otra duda? Pregunta de seguimiento:",
       "NAAT compares information from multiple sources and intelligences to identify agreement, differences and relevant evidence.",
     "results.open": "Open source",
     "results.agrees": "Agrees on",

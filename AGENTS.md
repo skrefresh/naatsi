@@ -17,6 +17,7 @@
 - Private account conversations use owner-scoped conversation/message tables and route-derived thread IDs under the authenticated layout; each thread restores independently across devices.
 - Account chat uses AI SDK UI-message streaming, AI Elements message/composer primitives and server-side persistence in the stream completion callback; the public search compatibility endpoint remains unchanged.
 - Account profiles and roles are separate, with no client role mutation; privileged analytics RPCs validate the caller's role via their RLS-scoped client before contacting providers.
+- Profile photos live in a private owner-folder storage bucket and are rendered through temporary signed URLs; account fields are validated server-side and never grant privileges.
 - Private routes live under the client-only authenticated layout; shared account state has one root auth subscriber and clears protected query caches on sign-out.
 - GA4 reporting uses a server-only Web Crypto service-account bridge and client query caching; missing credentials return unavailable metrics, never simulated visitors.
 - The Three.js analytics globe is dynamically imported after hydration and plots aggregate country centroids only; visitor identity and raw questions never enter analytics reports.

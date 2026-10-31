@@ -96,19 +96,31 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_path: string | null
+          bio: string
+          country: string
           created_at: string
           display_name: string
           id: string
+          preferred_language: string
         }
         Insert: {
+          avatar_path?: string | null
+          bio?: string
+          country?: string
           created_at?: string
           display_name?: string
           id: string
+          preferred_language?: string
         }
         Update: {
+          avatar_path?: string | null
+          bio?: string
+          country?: string
           created_at?: string
           display_name?: string
           id?: string
+          preferred_language?: string
         }
         Relationships: []
       }

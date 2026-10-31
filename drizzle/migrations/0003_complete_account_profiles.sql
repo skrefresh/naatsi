@@ -1,0 +1,5 @@
+ALTER TABLE public.profiles ADD COLUMN bio text NOT NULL DEFAULT '' CHECK (char_length(bio) <= 500), ADD COLUMN country text NOT NULL DEFAULT '' CHECK (char_length(country) <= 80), ADD COLUMN preferred_language text NOT NULL DEFAULT 'es' CHECK (preferred_language IN ('es','en')), ADD COLUMN avatar_path text;
+CREATE POLICY "Account avatar read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'account-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Account avatar insert" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'account-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Account avatar update" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'account-avatars' AND (storage.foldername(name))[1] = auth.uid()::text) WITH CHECK (bucket_id = 'account-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Account avatar delete" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'account-avatars' AND (storage.foldername(name))[1] = auth.uid()::text);

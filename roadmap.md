@@ -1,16 +1,16 @@
 # Redesign roadmap
 
 ## Complete accounts
-- [ ] Complete signup, confirmation, sign-in and password recovery.
-- [ ] Add editable profile, avatar, preferences and password settings.
-- [ ] Complete saved chat management and verify account-to-chat journey.
+- [x] Complete signup, confirmation, sign-in and password recovery; email confirmation delivery still requires a real inbox check.
+- [x] Add editable profile, avatar, preferences and password settings.
+- [x] Complete saved chat management and verify account-to-chat journey, real answer restoration and sign-out privacy.
 
 ## White AI workspace and private conversations
-- [ ] Apply a white theme across every page and restore light-surface logos.
-- [ ] Replace the entry-level search box with a professional multiline composer and focused workspace.
-- [ ] Add private account-saved conversation list and dedicated conversation pages.
-- [ ] Move final synthesis to direct OpenAI and remove visible judge roles/options.
-- [ ] Verify real answers, saved-thread restoration, privacy and mobile layout.
+- [x] Apply a white theme across every page and restore light-surface logos.
+- [x] Replace the entry-level search box with a professional multiline composer and focused workspace.
+- [x] Add private account-saved conversation list and dedicated conversation pages.
+- [x] Move final synthesis to direct OpenAI and remove visible judge roles/options.
+- [x] Verify real answers, saved-thread restoration, privacy and mobile layout.
 
 ## Full website redesign and administrator
 - [x] Apply the dark living design to navigation, all content pages, search/results and account journey.

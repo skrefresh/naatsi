@@ -14,6 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversation_messages: {
+        Row: {
+          answer: Json | null
+          conversation_id: string
+          created_at: string
+          id: string
+          message: Json
+          user_id: string
+        }
+        Insert: {
+          answer?: Json | null
+          conversation_id: string
+          created_at?: string
+          id?: string
+          message: Json
+          user_id: string
+        }
+        Update: {
+          answer?: Json | null
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          message?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string

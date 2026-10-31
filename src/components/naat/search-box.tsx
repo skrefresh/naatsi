@@ -1,6 +1,6 @@
-import { ArrowRight, LoaderCircle, Search } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { ArrowUp, Globe2, Layers } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit } from "@/components/ai-elements/prompt-input";
 import { useI18n } from "@/lib/i18n";
 import { MAX_QUESTION_LENGTH } from "@/lib/naat/types";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ export function SearchBox({
   size = "lg",
   busy = false,
   autoFocus = false,
+  onStop,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -19,12 +20,15 @@ export function SearchBox({
   size?: "lg" | "sm";
   busy?: boolean;
   autoFocus?: boolean;
+  onStop?: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { if (autoFocus && !busy && !document.querySelector('[role="dialog"]')) input.current?.focus(); }, [autoFocus, busy]);
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
+  function handleSubmit() {
+    if (busy) return;
     const question = value.trim();
     if (question.length < 3) {
       setError(t("search.empty"));
@@ -41,45 +45,27 @@ export function SearchBox({
   const large = size === "lg";
 
   return (
-    <form onSubmit={handleSubmit} className="w-full">
-      <div
-        className={cn(
-          "group flex items-center gap-2 border border-border bg-card transition-all",
-          "focus-within:border-foreground focus-within:shadow-focus",
-          large ? "rounded-lg p-2 pl-4 sm:pl-5" : "rounded-md p-2 pl-3",
-        )}
-      >
-        <Search
-          className={cn("shrink-0 text-muted-foreground", large ? "h-5 w-5" : "h-4 w-4")}
-          aria-hidden="true"
-        />
-        <input
+    <div className="w-full">
+      <PromptInput onSubmit={handleSubmit} className="naat-composer">
+        <PromptInputTextarea
+          ref={input}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={t("search.placeholder")}
           maxLength={MAX_QUESTION_LENGTH}
-          disabled={busy}
           autoFocus={autoFocus}
           aria-label={t("search.placeholder")}
           className={cn(
-            "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground",
-            large ? "text-base sm:text-lg" : "text-sm",
+            "min-w-0 bg-transparent px-5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground",
+            large ? "min-h-24" : "min-h-16",
           )}
         />
-        <Button
-          type="submit"
-          disabled={busy}
-          className={cn(
-            "shrink-0 bg-search-action text-search-action-foreground hover:bg-search-action/85",
-            large ? "h-11 px-3 sm:h-12 sm:px-4" : "h-11 px-3 text-xs",
-          )}
-        >
-          <span className="hidden sm:inline">{t("search.button")}</span>
-          <span className="sr-only sm:hidden">{t("search.button")}</span>
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-        </Button>
-      </div>
+        <PromptInputFooter className="px-4 pb-4">
+          <div className="flex items-center gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><Globe2 className="h-3.5 w-3.5" />{locale === 'es' ? 'Fuentes web' : 'Web sources'}</span><span className="flex items-center gap-1.5"><Layers className="h-3.5 w-3.5" />{locale === 'es' ? 'Consenso IA' : 'AI consensus'}</span></div>
+          <PromptInputSubmit status={busy ? 'submitted' : 'ready'} {...(onStop ? { onStop } : {})} aria-label={busy && onStop ? (locale === 'es' ? 'Detener' : 'Stop') : t('search.button')} title={t('search.button')} disabled={busy ? !onStop : value.trim().length < 3} className="size-9 rounded-full bg-primary text-primary-foreground">{!busy && <ArrowUp className="h-4 w-4" />}</PromptInputSubmit>
+        </PromptInputFooter>
+      </PromptInput>
       {error && <p role="alert" className="mt-2 pl-4 text-sm text-destructive">{error}</p>}
-    </form>
+    </div>
   );
 }

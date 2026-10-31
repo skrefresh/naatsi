@@ -19,8 +19,11 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedConversacionesRouteImport } from './routes/_authenticated/conversaciones'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
+import { Route as AuthenticatedConversacionesIdRouteImport } from './routes/_authenticated/conversaciones_.$id'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
+import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,15 +74,32 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedConversacionesRoute =
+  AuthenticatedConversacionesRouteImport.update({
+    id: '/conversaciones',
+    path: '/conversaciones',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminAnalyticsRoute =
   AuthenticatedAdminAnalyticsRouteImport.update({
     id: '/admin/analytics',
     path: '/admin/analytics',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedConversacionesIdRoute =
+  AuthenticatedConversacionesIdRouteImport.update({
+    id: '/conversaciones_/$id',
+    path: '/conversaciones/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
   id: '/api/public/ask',
   path: '/api/public/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChatRoute = ApiPublicChatRouteImport.update({
+  id: '/api/public/chat',
+  path: '/api/public/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -93,8 +113,11 @@ export interface FileRoutesByFullPath {
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/conversaciones': typeof AuthenticatedConversacionesRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/conversaciones/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -106,8 +129,11 @@ export interface FileRoutesByTo {
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/conversaciones': typeof AuthenticatedConversacionesRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/conversaciones/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -121,8 +147,11 @@ export interface FileRoutesById {
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/conversaciones': typeof AuthenticatedConversacionesRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
+  '/_authenticated/conversaciones_/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -136,8 +165,11 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/terminos'
     | '/account'
+    | '/conversaciones'
     | '/admin/analytics'
+    | '/conversaciones/$id'
     | '/api/public/ask'
+    | '/api/public/chat'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -149,8 +181,11 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/terminos'
     | '/account'
+    | '/conversaciones'
     | '/admin/analytics'
+    | '/conversaciones/$id'
     | '/api/public/ask'
+    | '/api/public/chat'
   id:
     | '__root__'
     | '/'
@@ -163,8 +198,11 @@ export interface FileRouteTypes {
     | '/sobre'
     | '/terminos'
     | '/_authenticated/account'
+    | '/_authenticated/conversaciones'
     | '/_authenticated/admin/analytics'
+    | '/_authenticated/conversaciones_/$id'
     | '/api/public/ask'
+    | '/api/public/chat'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,6 +216,7 @@ export interface RootRouteChildren {
   SobreRoute: typeof SobreRoute
   TerminosRoute: typeof TerminosRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
+  ApiPublicChatRoute: typeof ApiPublicChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,11 +291,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/conversaciones': {
+      id: '/_authenticated/conversaciones'
+      path: '/conversaciones'
+      fullPath: '/conversaciones'
+      preLoaderRoute: typeof AuthenticatedConversacionesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/analytics': {
       id: '/_authenticated/admin/analytics'
       path: '/admin/analytics'
       fullPath: '/admin/analytics'
       preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/conversaciones_/$id': {
+      id: '/_authenticated/conversaciones_/$id'
+      path: '/conversaciones/$id'
+      fullPath: '/conversaciones/$id'
+      preLoaderRoute: typeof AuthenticatedConversacionesIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/ask': {
@@ -266,17 +319,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat': {
+      id: '/api/public/chat'
+      path: '/api/public/chat'
+      fullPath: '/api/public/chat'
+      preLoaderRoute: typeof ApiPublicChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedConversacionesRoute: typeof AuthenticatedConversacionesRoute
   AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRoute
+  AuthenticatedConversacionesIdRoute: typeof AuthenticatedConversacionesIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedConversacionesRoute: AuthenticatedConversacionesRoute,
   AuthenticatedAdminAnalyticsRoute: AuthenticatedAdminAnalyticsRoute,
+  AuthenticatedConversacionesIdRoute: AuthenticatedConversacionesIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -293,6 +357,7 @@ const rootRouteChildren: RootRouteChildren = {
   SobreRoute: SobreRoute,
   TerminosRoute: TerminosRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
+  ApiPublicChatRoute: ApiPublicChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

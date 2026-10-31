@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import type { AgreementLevel, NaatAnswer } from "@/lib/naat/types";
 import { cn } from "@/lib/utils";
 import { FeedbackBar } from "./feedback-bar";
+import { MessageResponse } from '@/components/ai-elements/message';
 
 function AgreementBadge({ level }: { level: AgreementLevel }) {
   const { t } = useI18n();
@@ -74,7 +75,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
           </h3>
           <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-foreground/90">
             {answer.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <MessageResponse key={paragraph}>{paragraph}</MessageResponse>
             ))}
           </div>
           <ul className="mt-5 space-y-2">

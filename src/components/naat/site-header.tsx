@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowUpRight, Menu, X, ShieldCheck, UserRound, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { NaatLogo } from "./logo";
 import { LocaleSwitch } from "./locale-switch";
@@ -32,6 +32,7 @@ export function SiteHeader() {
       <Link to="/sobre" className={linkClass} activeProps={{ className: cn(linkClass, "text-foreground") }}>
         {t("nav.about")}
       </Link>
+      {account.user && <Link to="/conversaciones" className={linkClass}><span className="flex items-center gap-2"><MessageSquare className="h-4 w-4" />{t('nav.signin') === 'Sign in' ? 'Conversations' : 'Conversaciones'}</span></Link>}
     </>
   );
 

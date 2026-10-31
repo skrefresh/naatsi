@@ -1,5 +1,12 @@
 # Redesign roadmap
 
+## White AI workspace and private conversations
+- [ ] Apply a white theme across every page and restore light-surface logos.
+- [ ] Replace the entry-level search box with a professional multiline composer and focused workspace.
+- [ ] Add private account-saved conversation list and dedicated conversation pages.
+- [ ] Move final synthesis to direct OpenAI and remove visible judge roles/options.
+- [ ] Verify real answers, saved-thread restoration, privacy and mobile layout.
+
 ## Full website redesign and administrator
 - [x] Apply the dark living design to navigation, all content pages, search/results and account journey.
 - [x] Place the supplied white logo on dark surfaces and update the favicon.

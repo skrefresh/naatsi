@@ -41,4 +41,4 @@
 ## Google and AI search review
 - [x] Review published crawler access, rendering and Mexico keyword competition.
 - [x] Add router-derived sitemap, public canonical URLs and accurate product metadata/content.
-- [ ] Verify sitemap and rendered page metadata in preview.
+- [x] Verify sitemap, public rendered metadata, noindex exclusions and homepage-to-process navigation; three discovery tests pass.

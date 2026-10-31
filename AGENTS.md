@@ -10,10 +10,12 @@
 <!-- LOVABLE:END -->
 
 - Homepage provider branding uses local `simple-icons` SVG paths; this keeps logos crisp without runtime image requests.
-- The shared shell owns the default dark theme and consistent navigation, while content, results and account surfaces use semantic global tokens; this keeps the complete journey visually cohesive.
+- The shared shell owns the default light theme and consistent navigation, while content, results and account surfaces use semantic global tokens; this keeps the complete journey visually cohesive.
 - Dark-surface branding uses one shared uploaded asset through the logo components; this prevents inconsistent header, footer and hero treatments.
-- Visitor answers use a public server function backed by server-only AI Gateway and source-retrieval modules; this protects credentials while keeping the question form account-free.
-- Answers cross-check independent drafts from external AI providers (server-only keys, failures marked unavailable) before a Lovable AI judge writes the final answer; one provider outage never blocks an answer.
+- Visitor answers use a public server function backed by server-only direct OpenAI synthesis and source-retrieval modules; this protects credentials while keeping the question form account-free.
+- Answers cross-check independent external-provider drafts before direct OpenAI synthesis; final synthesis is not included as an independent perspective, avoiding duplicate votes and visible judge roles.
+- Private account conversations use owner-scoped conversation/message tables and route-derived thread IDs under the authenticated layout; each thread restores independently across devices.
+- Account chat uses AI SDK UI-message streaming, AI Elements message/composer primitives and server-side persistence in the stream completion callback; the public search compatibility endpoint remains unchanged.
 - Account profiles and roles are separate, with no client role mutation; privileged analytics RPCs validate the caller's role via their RLS-scoped client before contacting providers.
 - Private routes live under the client-only authenticated layout; shared account state has one root auth subscriber and clears protected query caches on sign-out.
 - GA4 reporting uses a server-only Web Crypto service-account bridge and client query caching; missing credentials return unavailable metrics, never simulated visitors.

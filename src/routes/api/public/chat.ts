@@ -21,7 +21,8 @@ export const Route = createFileRoute('/api/public/chat')({ server: { handlers: {
   const { client, userId } = auth;
   const thread = await client.from('conversations').select('id').eq('id', input.data.conversationId).eq('user_id', userId).maybeSingle();
   if (!thread.data || thread.error) return new Response('Conversación no disponible.', { status: 404 });
-  const stored = await client.from('conversation_messages').select('message').eq('conversation_id', thread.data.id).eq('user_id', userId).order('created_at');
+  const threadId = thread.data.id;
+  const stored = await client.from('conversation_messages').select('message').eq('conversation_id', threadId).eq('user_id', userId).order('created_at');
   if (stored.error) return new Response('No se pudieron cargar los mensajes.', { status: 500 });
   const messages: UIMessage[] = [...stored.data.map(r => r.message as unknown as UIMessage), { id: last.id, role: 'user', parts: [{ type: 'text', text: question }] }];
   const apiKey = process.env['OPENAI_API_KEY'];
@@ -51,9 +52,9 @@ export const Route = createFileRoute('/api/public/chat')({ server: { handlers: {
       onError: () => 'No se pudo completar la respuesta. Tu pregunta está guardada; inténtalo de nuevo.',
       onFinish: async ({ responseMessage, isAborted }) => {
         if (isAborted && !responseMessage.parts.some(p => p.type === 'text' && p.text)) return;
-        const response = await client.from('conversation_messages').insert({ conversation_id: thread.data.id, user_id: userId, message: responseMessage as unknown as Json });
+        const response = await client.from('conversation_messages').insert({ conversation_id: threadId, user_id: userId, message: responseMessage as unknown as Json });
         if (response.error) throw new Error('No se pudo guardar la respuesta.');
-        const bump = await client.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', thread.data.id).eq('user_id', userId);
+        const bump = await client.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', threadId).eq('user_id', userId);
         if (bump.error) throw new Error('No se pudo actualizar la conversación.');
       },
     });

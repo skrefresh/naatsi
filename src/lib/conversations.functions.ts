@@ -1,7 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import type { UIMessage } from 'ai';
 
 export const listConversations = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.from('conversations').select('id,title,updated_at').eq('user_id', context.userId).order('updated_at', { ascending: false });
@@ -18,7 +17,7 @@ export const readConversation = createServerFn({ method: 'GET' }).middleware([re
   if (error) throw new Error('Conversación no disponible.');
   const rows = await context.supabase.from('conversation_messages').select('message').eq('conversation_id', data.id).eq('user_id', context.userId).order('created_at');
   if (rows.error) throw new Error('No se pudieron cargar los mensajes.');
-  return { ...thread, messages: rows.data.map(row => row.message as unknown as UIMessage) };
+  return { ...thread, messages: rows.data.map(row => row.message) };
 });
 export const deleteConversation = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => z.object({ id: z.string().uuid() }).parse(input)).handler(async ({ data, context }) => {
   const { error } = await context.supabase.from('conversations').delete().eq('id', data.id).eq('user_id', context.userId);

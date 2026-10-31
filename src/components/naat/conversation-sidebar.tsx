@@ -15,7 +15,7 @@ export function ConversationSidebar({ activeId }: { activeId?: string }) {
   const list = useServerFn(listConversations); const create = useServerFn(createConversation); const remove = useServerFn(deleteConversation);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState(''); const rename = useServerFn(renameConversation);
-  async function renameThread(id: string, title: string) { const value = window.prompt(es ? 'Nombre de la conversación' : 'Conversation name', title); if (!value?.trim()) return; try { await rename({ data: { id, title: value.trim().slice(0,100) } }); await client.invalidateQueries({ queryKey: ['conversations'] }); } catch { setError(es ? 'No se pudo renombrar.' : 'Unable to rename.'); } }
+  async function renameThread(id: string, title: string) { const value = window.prompt(es ? 'Nombre de la conversación' : 'Conversation name', title); if (!value?.trim()) return; try { await rename({ data: { id, title: value.trim().slice(0,100) } }); await Promise.all([client.invalidateQueries({ queryKey: ['conversations'] }), client.invalidateQueries({ queryKey: ['conversation', id] })]); } catch { setError(es ? 'No se pudo renombrar.' : 'Unable to rename.'); } }
   const threads = useQuery({ queryKey: ['conversations', account.user?.id], enabled: !!account.user, queryFn: () => list(), retry: false });
   async function start() {
     setBusy(true); setError('');

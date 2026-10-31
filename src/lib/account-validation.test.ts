@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
 import { profileSchema, isOwnedAvatar, passwordSchema } from './account-validation';
 describe('Private account profile', () => {

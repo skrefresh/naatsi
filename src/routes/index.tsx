@@ -52,17 +52,21 @@ function Home() {
     try { const thread = await create(); await navigate({ to: '/conversaciones/$id', params: { id: thread.id } }); } catch { setError(es ? 'No se pudo crear la conversación.' : 'Unable to create conversation.'); } finally { setBusy(false); }
   }
 
-  function ask(value: string) { navigate({ to: '/buscar', search: { q: value, context: '' } }); }
+  async function ask(value: string) {
+    if (!account.user) { navigate({ to: '/buscar', search: { q: value, context: '' } }); return; }
+    setBusy(true); setError('');
+    try { const thread = await create(); await navigate({ to: '/conversaciones/$id', params: { id: thread.id }, search: { q: value } }); } catch { setError(es ? 'No se pudo crear la conversación.' : 'Unable to create conversation.'); } finally { setBusy(false); }
+  }
 
   return (
     <div className="workspace-grid"><ConversationSidebar /><div className="workspace-main">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-8"><span className="text-sm font-medium">{es ? 'NAAT · Inteligencia compartida' : 'NAAT · Shared intelligence'}</span><Button variant="ghost" size="sm" onClick={newChat} disabled={busy}>{es ? 'Mis conversaciones' : 'My conversations'}<ArrowUpRight /></Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4 sm:px-8"><span className="text-sm font-medium">{es ? 'NAAT · Inteligencia compartida' : 'NAAT · Shared intelligence'}</span><Button variant="ghost" size="sm" asChild><Link to={account.user ? '/conversaciones' : '/auth'}>{es ? 'Mis conversaciones' : 'My conversations'}<ArrowUpRight /></Link></Button></div>
       <section className="workspace-welcome text-center">
         <div className="workspace-globe"><ClientOnly><Suspense fallback={null}><LiveGlobe es={es} /></Suspense></ClientOnly></div>
         <h1><span className="sr-only">Naat.si</span><NaatFullLockup className="mx-auto max-w-40" /></h1>
         <h2 className="workspace-title mt-7">{es ? '¿Qué quieres entender hoy?' : 'What would you like to understand today?'}</h2>
         <p className="mt-3 text-sm text-muted-foreground">{es ? 'Distintas inteligencias. Una respuesta con fuentes.' : 'Different intelligences. One answer with sources.'}</p>
-        <div className="mt-8 text-left"><SearchBox value={question} onChange={setQuestion} onSubmit={ask} autoFocus /></div>
+        <div className="mt-8 text-left"><SearchBox value={question} onChange={setQuestion} onSubmit={ask} busy={busy} autoFocus /></div>
         <p className="mt-3 text-[11px] text-muted-foreground">{es ? 'México y Latinoamérica primero. Comprueba las fuentes importantes.' : 'Mexico and Latin America first. Check important sources.'}</p>
         {error && <p role="alert" className="mt-3 text-destructive">{error}</p>}
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">{[

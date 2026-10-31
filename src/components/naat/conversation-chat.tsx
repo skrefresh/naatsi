@@ -1,6 +1,6 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Message, MessageContent, MessageResponse } from '@/components/ai-elements/message';
@@ -13,7 +13,7 @@ import { useI18n } from '@/lib/i18n';
 import type { ResearchMessage } from '@/lib/conversation-types';
 import { ExternalLink, Copy, Check } from 'lucide-react';
 
-export function ConversationChat({ id, initialMessages }: { id: string; initialMessages: ResearchMessage[] }) {
+export function ConversationChat({ id, initialMessages, initialQuestion = '' }: { id: string; initialMessages: ResearchMessage[]; initialQuestion?: string }) {
   const { locale } = useI18n(); const es = locale === 'es'; const queryClient = useQueryClient();
   const [draft, setDraft] = useState(''); const [copied, setCopied] = useState('');
   const transport = useMemo(() => new DefaultChatTransport({ api: '/api/public/chat', body: { conversationId: id }, headers: async () => {
@@ -22,6 +22,8 @@ export function ConversationChat({ id, initialMessages }: { id: string; initialM
   } }), [id]);
   const { messages, sendMessage, status, error, stop } = useChat<ResearchMessage>({ id, messages: initialMessages, transport, onFinish: () => { void queryClient.invalidateQueries({ queryKey: ['conversations'] }); } });
   const busy = status === 'submitted' || status === 'streaming';
+  const started = useRef(false);
+  useEffect(() => { if (started.current) return; started.current = true; if (initialQuestion.trim().length >= 3 && initialMessages.length === 0) void sendMessage({ text: initialQuestion }); }, [initialQuestion, initialMessages.length, sendMessage]);
   useEffect(() => { if (!busy) void queryClient.invalidateQueries({ queryKey: ['conversation', id] }); }, [busy, id, queryClient]);
   async function copy(message: ResearchMessage) { try { await navigator.clipboard.writeText(message.parts.filter(p => p.type === 'text').map(p => p.text).join('\n')); setCopied(message.id); window.setTimeout(() => setCopied(''), 1800); } catch { setCopied(''); } }
   return <div className="mx-auto max-w-3xl px-5 sm:px-8">
@@ -36,6 +38,6 @@ export function ConversationChat({ id, initialMessages }: { id: string; initialM
       {status === 'submitted' && <div role="status" className="text-sm text-muted-foreground"><Shimmer>{es ? 'Consultando fuentes y comparando perspectivas…' : 'Checking sources and comparing perspectives…'}</Shimmer></div>}
     </ConversationContent><ConversationScrollButton /></Conversation>
     {error && <p role="alert" className="py-3 text-sm text-destructive">{error.message}</p>}
-    <div className="chat-composer-dock"><SearchBox value={draft} onChange={setDraft} autoFocus busy={busy} onStop={() => stop()} onSubmit={question => { setDraft(''); void sendMessage({ text: question }); }} /><p className="mt-3 text-center text-[11px] text-muted-foreground">{es ? 'NAAT puede cometer errores. Comprueba las fuentes importantes.' : 'NAAT can make mistakes. Check important sources.'}</p></div>
+    <div className="chat-composer-dock" data-chat-status={status}><SearchBox value={draft} onChange={setDraft} autoFocus busy={busy} onStop={() => stop()} onSubmit={question => { setDraft(''); void sendMessage({ text: question }); }} /><p className="mt-3 text-center text-[11px] text-muted-foreground">{es ? 'NAAT puede cometer errores. Comprueba las fuentes importantes.' : 'NAAT can make mistakes. Check important sources.'}</p></div>
   </div>;
 }

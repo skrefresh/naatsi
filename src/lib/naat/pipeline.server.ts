@@ -189,24 +189,10 @@ export async function runNaatSearch(question: string, previousQuestion?: string)
       highlight: generated.answer.highlight,
       agreementLevel: generated.answer.agreementLevel,
       sources,
-      perspectives: [
-        {
-          provider: "lovable-ai",
-          providerLabel: "Lovable AI (judge)",
-          model: generated.model,
-          summary: generated.answer.summary,
-          agrees: generated.answer.keyPoints.slice(0, 3),
-          differs: generated.answer.agreementLevel === "high" || !generated.answer.highlight
-            ? []
-            : [generated.answer.highlight],
-          latencyMs: generated.latencyMs,
-          status: "ok",
-        },
-        ...drafts.map(({ text: _text, ...perspective }) => perspective),
-      ],
+      perspectives: drafts.map(({ text: _text, ...perspective }) => perspective),
       plan: {
         ...plan,
-        aiProviders: ["lovable-ai", ...okDrafts.map((d) => d.provider)],
+        aiProviders: [...new Set(["openai", ...okDrafts.map((d) => d.provider)])],
         searchProvider: sources[0]?.id.startsWith("web-") ? "google-mx" : sources[0]?.id.startsWith("brave") ? "brave" : "wikipedia",
       },
       metadata: {
@@ -221,4 +207,11 @@ export async function runNaatSearch(question: string, previousQuestion?: string)
     console.error("naat_ai_answer_failed", error instanceof Error ? error.message : "unknown_error");
     throw new Error("No se pudo generar la respuesta. Inténtalo de nuevo.");
   }
+}
+
+export async function prepareNaatResearch(question: string) {
+  const plan = planQuery(question);
+  const { sources } = await retrieveSources(question, plan);
+  const drafts = await collectPerspectives(question, plan.language, sources);
+  return { plan, sources, drafts };
 }

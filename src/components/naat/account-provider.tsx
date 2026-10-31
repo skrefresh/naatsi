@@ -6,7 +6,7 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { getAccount } from '@/lib/account.functions';
 
-const AccountContext = createContext<{ user: User | null; ready: boolean; isAdmin: boolean; displayName: string; signOut: () => Promise<void> }>({ user: null, ready: false, isAdmin: false, displayName: '', signOut: async () => {} });
+const AccountContext = createContext<{ user: User | null; ready: boolean; isAdmin: boolean; displayName: string; bio: string; country: string; preferredLanguage: 'es' | 'en'; avatarPath: string | null; avatarUrl: string; signOut: () => Promise<void> }>({ user: null, ready: false, isAdmin: false, displayName: '', bio: '', country: '', preferredLanguage: 'es', avatarPath: null, avatarUrl: '', signOut: async () => {} });
 export const useAccount = () => useContext(AccountContext);
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -21,6 +21,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null);
       setReady(true);
       if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) {
+        if (event === 'SIGNED_OUT') queryClient.clear();
         void router.invalidate();
         if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
       }
@@ -32,8 +33,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     await router.navigate({ to: '/auth', replace: true });
   }
-  return <AccountContext.Provider value={{ user, ready, isAdmin: account.data?.isAdmin ?? false, displayName: account.data?.displayName ?? '', signOut }}>{children}</AccountContext.Provider>;
+  return <AccountContext.Provider value={{ user, ready, isAdmin: account.data?.isAdmin ?? false, displayName: account.data?.displayName ?? '', bio: account.data?.bio ?? '', country: account.data?.country ?? '', preferredLanguage: account.data?.preferredLanguage ?? 'es', avatarPath: account.data?.avatarPath ?? null, avatarUrl: account.data?.avatarUrl ?? '', signOut }}>{children}</AccountContext.Provider>;
 }

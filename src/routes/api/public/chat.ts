@@ -8,7 +8,7 @@ import { SYNTHESIS_MODEL } from '@/lib/naat/ai-answer.server';
 import type { Json } from '@/integrations/supabase/types';
 import type { ResearchMessage } from '@/lib/conversation-types';
 
-export const Route = createFileRoute('/api/public/chat')({ server: { handlers: { POST: async ({ request }) => {
+export const Route = createFileRoute('/api/public/chat')({ staticData: { sitemap: false }, server: { handlers: { POST: async ({ request }) => {
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(request.url).origin) return new Response('Forbidden', { status: 403 });
   const auth = await authenticateConversationRequest(request);

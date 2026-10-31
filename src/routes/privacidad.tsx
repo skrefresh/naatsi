@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/privacidad")({
+export const Route = createFileRoute("/privacidad")({ staticData: { sitemap: true },
   head: () => ({
+    links: [{ rel: "canonical", href: "https://naatsi.lovable.app/privacidad" }],
     meta: [
+      { property: "og:url", content: "https://naatsi.lovable.app/privacidad" },
       { title: "Aviso de Privacidad — Naat.si" },
       {
         name: "description",

@@ -16,6 +16,7 @@ import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -57,6 +58,11 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SobreRoute = SobreRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/como-funciona': typeof ComoFuncionaRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/como-funciona': typeof ComoFuncionaRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/como-funciona': typeof ComoFuncionaRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sobre': typeof SobreRoute
   '/terminos': typeof TerminosRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/como-funciona'
     | '/privacidad'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/sobre'
     | '/terminos'
     | '/account'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/como-funciona'
     | '/privacidad'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/sobre'
     | '/terminos'
     | '/account'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/como-funciona'
     | '/privacidad'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/sobre'
     | '/terminos'
     | '/_authenticated/account'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   ComoFuncionaRoute: typeof ComoFuncionaRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   TerminosRoute: typeof TerminosRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sobre': {
@@ -354,6 +374,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComoFuncionaRoute: ComoFuncionaRoute,
   PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   TerminosRoute: TerminosRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,

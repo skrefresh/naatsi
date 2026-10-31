@@ -5,7 +5,7 @@ import { ShieldAlert } from 'lucide-react';
 import { getAccount } from '@/lib/account.functions';
 import { AnalyticsDashboard } from '@/components/analytics/analytics-dashboard';
 import { pageHead } from '@/lib/page-head';
-export const Route = createFileRoute('/_authenticated/admin/analytics')({ head: () => pageHead('Global Visitor Intelligence', 'Analítica privada y agregada de visitantes de NAAT.', true), component: AdminAnalytics });
+export const Route = createFileRoute('/_authenticated/admin/analytics')({ staticData: { sitemap: false }, head: () => pageHead('Global Visitor Intelligence', 'Analítica privada y agregada de visitantes de NAAT.', true), component: AdminAnalytics });
 function AdminAnalytics() {
   const read = useServerFn(getAccount);
   const account = useQuery({ queryKey: ['admin-access'], queryFn: () => read(), retry: false });

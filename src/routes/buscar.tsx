@@ -12,7 +12,7 @@ import type { NaatAnswer } from "@/lib/naat/types";
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 
-export const Route = createFileRoute("/buscar")({
+export const Route = createFileRoute("/buscar")({ staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search["q"] === "string" ? (search["q"] as string).slice(0, 500) : "",
     context: typeof search['context'] === 'string' ? search['context'].slice(0, 500) : '',

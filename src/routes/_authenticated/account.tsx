@@ -14,7 +14,7 @@ import { updateProfile } from '@/lib/account.functions';
 import { passwordSchema } from '@/lib/account-validation';
 import { useI18n } from '@/lib/i18n';
 import { pageHead } from '@/lib/page-head';
-export const Route = createFileRoute('/_authenticated/account')({ head: () => pageHead('Mi cuenta', 'Perfil, preferencias, seguridad y conversaciones privadas en NAAT.', true), component: AccountPage });
+export const Route = createFileRoute('/_authenticated/account')({ staticData: { sitemap: false }, head: () => pageHead('Mi cuenta', 'Perfil, preferencias, seguridad y conversaciones privadas en NAAT.', true), component: AccountPage });
 function AccountPage() {
   const account = useAccount(); const saveProfile = useServerFn(updateProfile); const queryClient = useQueryClient();
   const { locale, setLocale } = useI18n(); const es = locale === 'es';

@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/terminos")({
+export const Route = createFileRoute("/terminos")({ staticData: { sitemap: true },
   head: () => ({
+    links: [{ rel: "canonical", href: "https://naatsi.lovable.app/terminos" }],
     meta: [
+      { property: "og:url", content: "https://naatsi.lovable.app/terminos" },
       { title: "Términos y Condiciones de Uso — Naat.si" },
       {
         name: "description",

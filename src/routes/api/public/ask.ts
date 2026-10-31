@@ -10,7 +10,7 @@ const cors = {
 const input = z.object({ question: z.string().trim().min(3).max(MAX_QUESTION_LENGTH), previousQuestion: z.string().trim().min(3).max(MAX_QUESTION_LENGTH).optional() });
 
 // Public answer endpoint used by the static (Hostinger) build of the site.
-export const Route = createFileRoute("/api/public/ask")({
+export const Route = createFileRoute("/api/public/ask")({ staticData: { sitemap: false },
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: cors }),

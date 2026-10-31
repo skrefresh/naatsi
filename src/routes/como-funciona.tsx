@@ -4,19 +4,21 @@ import { ArrowRight, Search, Globe2, Layers, ScanLine, BookOpenCheck } from 'luc
 import { Button } from '@/components/ui/button';
 import { ProviderTiles } from '@/components/naat/provider-logos';
 
-export const Route = createFileRoute("/como-funciona")({
+export const Route = createFileRoute("/como-funciona")({ staticData: { sitemap: true },
   head: () => ({
+    links: [{ rel: "canonical", href: "https://naatsi.lovable.app/como-funciona" }],
     meta: [
+      { property: "og:url", content: "https://naatsi.lovable.app/como-funciona" },
       { title: "Cómo funciona Naat.si — búsqueda, comparación y respuesta" },
       {
         name: "description",
         content:
-          "Cinco pasos: preguntas, Naat busca fuentes, varias inteligencias comparan la evidencia, Naat verifica y responde con citas.",
+          "Cómo Naat.si busca fuentes, compara las perspectivas de IA disponibles y sintetiza una respuesta. Conoce sus límites y cómo revisar las referencias.",
       },
       { property: "og:title", content: "Cómo funciona Naat.si" },
       {
         property: "og:description",
-        content: "Preguntar, buscar, comparar, verificar y responder: así llega Naat a una sola respuesta.",
+        content: "Preguntar, buscar, comparar, contrastar y responder: conoce las fuentes disponibles, los límites de la IA y cómo revisar una respuesta.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

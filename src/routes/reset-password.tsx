@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/page-head';
-export const Route = createFileRoute('/reset-password')({ head: () => pageHead('Restablecer contraseña', 'Establece una nueva contraseña para tu cuenta NAAT.', true), component: ResetPassword });
+export const Route = createFileRoute('/reset-password')({ staticData: { sitemap: false }, head: () => pageHead('Restablecer contraseña', 'Establece una nueva contraseña para tu cuenta NAAT.', true), component: ResetPassword });
 function ResetPassword() {
   const [recovery, setRecovery] = useState(false); const [password, setPassword] = useState(''); const [confirmation, setConfirmation] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
   useEffect(() => {

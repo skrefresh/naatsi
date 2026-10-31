@@ -78,16 +78,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Naat.si — Una pregunta. Todas las inteligencias. Una respuesta." },
-      {
-        name: "description",
-        content:
-          "Busca, compara y entiende información de múltiples fuentes e inteligencias artificiales en un solo lugar.",
-      },
+      { property: "og:site_name", content: "Naat.si" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

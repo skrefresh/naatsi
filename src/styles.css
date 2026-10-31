@@ -78,24 +78,24 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.985 0.006 230);
-  --foreground: oklch(0.21 0.08 255);
-  --card: oklch(0.998 0.002 220);
-  --card-foreground: oklch(0.21 0.08 255);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.23 0.015 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.23 0.015 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.048 262);
   --primary: oklch(0.21 0.08 255);
   --primary-foreground: oklch(0.99 0.004 225);
-  --secondary: oklch(0.955 0.025 225);
+  --secondary: oklch(0.965 0.004 250);
   --secondary-foreground: oklch(0.24 0.08 255);
-  --muted: oklch(0.96 0.016 220);
+  --muted: oklch(0.974 0.003 250);
   --muted-foreground: oklch(0.49 0.04 248);
-  --accent: oklch(0.9 0.065 195);
+  --accent: oklch(0.95 0.015 195);
   --accent-foreground: oklch(0.21 0.08 255);
-  --brand: oklch(0.7 0.19 151);
+  --brand: oklch(0.46 0.12 185);
   --brand-foreground: oklch(0.19 0.075 255);
   --brand-soft: oklch(0.95 0.055 158);
-  --verified: oklch(0.68 0.17 163);
+  --verified: oklch(0.45 0.12 163);
   --verified-soft: oklch(0.95 0.05 170);
   --warning: oklch(0.65 0.2 292);
   --warning-soft: oklch(0.95 0.04 292);
@@ -109,8 +109,8 @@
   --search-action-foreground: oklch(0.19 0.075 255);
   --destructive: oklch(0.577 0.21 25);
   --destructive-foreground: oklch(0.99 0.003 250);
-  --border: oklch(0.88 0.025 225);
-  --input: oklch(0.86 0.035 225);
+  --border: oklch(0.92 0.005 250);
+  --input: oklch(0.88 0.006 250);
   --ring: oklch(0.62 0.21 250);
   --chart-1: oklch(0.62 0.21 250);
   --chart-2: oklch(0.68 0.17 163);
@@ -199,12 +199,10 @@
 }
 
 .analytics-theme {
-  --background: oklch(0.17 0.034 255);
-  --card: oklch(0.22 0.036 255);
-  --verified: oklch(0.78 0.12 183);
-  --verified-soft: oklch(0.25 0.05 183);
-  --primary: oklch(0.68 0.18 254);
-  --primary-foreground: oklch(0.99 0 0);
+  --background: oklch(1 0 0);
+  --card: oklch(0.98 0.003 250);
+  --verified: oklch(0.45 0.12 183);
+  --verified-soft: oklch(0.95 0.025 183);
   --globe-marker: #46d5ca;
   --globe-grid: #78bce5;
 }
@@ -218,17 +216,9 @@
   --mouse-y: 0px;
 }
 .living-hero {
-  --background: oklch(0.145 0.014 260);
-  --foreground: oklch(0.98 0.008 225);
-  --muted-foreground: oklch(0.78 0.03 235);
-  --card: oklch(0.195 0.022 260);
-  --border: oklch(0.55 0.09 240 / 0.28);
-  --accent: oklch(0.8 0.13 195);
   --earth-light: #d5f0ff;
   --earth-line: #48c6ef;
   --earth-node: #7ee9b7;
-  --search-action: oklch(0.8 0.13 195);
-  --search-action-foreground: oklch(0.145 0.014 260);
   color: var(--foreground);
   background: var(--background);
   min-height: 660px;
@@ -336,3 +326,20 @@
  .account-form { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .journey-page, .answer-panel { animation: none; } }
+
+/* A focused, white research workspace. */
+.workspace-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: calc(100svh - 80px); }
+.workspace-sidebar { background: var(--muted); border-right: 1px solid var(--border); padding: 24px 16px; }
+.workspace-main { min-width: 0; }
+.workspace-welcome { max-width: 760px; margin: 0 auto; padding: 64px 28px 40px; }
+.workspace-title { font-size: 36px; font-weight: 500; line-height: 1.3; }
+.naat-composer > [data-slot='input-group'] { background: var(--card); border-radius: 8px; box-shadow: var(--shadow-soft); transition: box-shadow .2s, border-color .2s; }
+.naat-composer > [data-slot='input-group']:focus-within { border-color: var(--ring); box-shadow: var(--shadow-focus); }
+.workspace-globe { width: 140px; height: 140px; margin: 0 auto 16px; position: relative; }
+.workspace-globe .earth-controls, .workspace-globe .earth-caption { display: none; }
+.workspace-suggestion { min-height: 92px; align-items: flex-start; flex-direction: column; white-space: normal; text-align: left; padding: 16px; background: var(--background); font-weight: 400; line-height: 1.5; }
+.workspace-suggestion:hover { background: var(--muted); }
+.chat-composer-dock { position: sticky; bottom: 0; background: var(--background); padding: 16px 0 22px; z-index: 20; }
+.chat-transcript { height: calc(100svh - 295px); min-height: 380px; }
+.site-shell:has(.workspace-grid) .site-footer { border-top: 1px solid var(--border); }
+@media(max-width: 767px) { .workspace-grid { grid-template-columns: minmax(0,1fr); min-height: calc(100svh - 64px); } .workspace-sidebar { display: none; } .workspace-welcome { padding: 32px 20px; } .workspace-title { font-size: 28px; } .chat-transcript { height: calc(100svh - 280px); min-height: 320px; } }

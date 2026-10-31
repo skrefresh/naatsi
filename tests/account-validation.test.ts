@@ -1,6 +1,5 @@
-/// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
-import { profileSchema, isOwnedAvatar, passwordSchema } from './account-validation';
+import { profileSchema, isOwnedAvatar, passwordSchema } from '../src/lib/account-validation';
 describe('Private account profile', () => {
   test('stores a full profile', () => {
     const profile = profileSchema.parse({ displayName: 'Anik', bio: 'Researcher', country: 'Mexico', preferredLanguage: 'en' });

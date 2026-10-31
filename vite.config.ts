@@ -8,7 +8,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // Self-hosting: `NITRO_PRESET=node-server npm run build` produces a Node server in .output/.
 // Lovable builds ignore this and keep their own target.
-const selfHostPreset = process.env.NITRO_PRESET;
+const selfHostPreset = process.env["NITRO_PRESET"];
 
 export default defineConfig({
   tanstackStart: {

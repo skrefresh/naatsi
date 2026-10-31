@@ -46,12 +46,6 @@ function Home() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function newChat() {
-    if (!account.user) { navigate({ to: '/auth' }); return; }
-    setBusy(true);
-    try { const thread = await create(); await navigate({ to: '/conversaciones/$id', params: { id: thread.id } }); } catch { setError(es ? 'No se pudo crear la conversación.' : 'Unable to create conversation.'); } finally { setBusy(false); }
-  }
-
   async function ask(value: string) {
     if (!account.user) { navigate({ to: '/buscar', search: { q: value, context: '' } }); return; }
     setBusy(true); setError('');

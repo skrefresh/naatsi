@@ -16,7 +16,7 @@ export function ConversationSidebar({ activeId }: { activeId?: string }) {
   const threads = useQuery({ queryKey: ['conversations', account.user?.id], enabled: !!account.user, queryFn: () => list(), retry: false });
   async function start() {
     setBusy(true); setError('');
-    try { const thread = await create(); await client.invalidateQueries({ queryKey: ['conversations'] }); await navigate({ to: '/conversaciones/$id', params: { id: thread.id } }); }
+    try { const thread = await create(); await client.invalidateQueries({ queryKey: ['conversations'] }); await navigate({ to: '/conversaciones/$id', params: { id: thread.id }, search: { q: '' } }); }
     catch { setError(es ? 'No se pudo crear la conversación.' : 'Unable to create conversation.'); } finally { setBusy(false); }
   }
   async function deleteThread(id: string) {
@@ -28,7 +28,7 @@ export function ConversationSidebar({ activeId }: { activeId?: string }) {
     {account.user ? <Button variant="outline" onClick={start} disabled={busy} className="justify-start bg-background"><Plus />{es ? 'Nueva conversación' : 'New conversation'}</Button> : <Button variant="outline" asChild className="justify-start bg-background"><Link to="/"><Plus />{es ? 'Nueva pregunta' : 'New question'}</Link></Button>}
     <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><MessageSquare className="h-3.5 w-3.5" />{es ? 'Conversaciones' : 'Conversations'}</div>
     <div className="min-h-40 flex-1 space-y-1">
-      {threads.data?.map(thread => <div key={thread.id} className="group flex min-w-0 items-center rounded-md hover:bg-secondary"><Button asChild variant="ghost" className={`min-w-0 flex-1 justify-start px-3 ${activeId === thread.id ? 'bg-secondary' : ''}`}><Link to="/conversaciones/$id" params={{ id: thread.id }}><span className="truncate">{thread.title}</span></Link></Button><Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label={es ? 'Eliminar conversación' : 'Delete conversation'} title={es ? 'Eliminar conversación' : 'Delete conversation'} onClick={() => deleteThread(thread.id)}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
+      {threads.data?.map(thread => <div key={thread.id} className="group flex min-w-0 items-center rounded-md hover:bg-secondary"><Button asChild variant="ghost" className={`min-w-0 flex-1 justify-start px-3 ${activeId === thread.id ? 'bg-secondary' : ''}`}><Link to="/conversaciones/$id" params={{ id: thread.id }} search={{ q: '' }}><span className="truncate">{thread.title}</span></Link></Button><Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label={es ? 'Eliminar conversación' : 'Delete conversation'} title={es ? 'Eliminar conversación' : 'Delete conversation'} onClick={() => deleteThread(thread.id)}><Trash2 className="h-3.5 w-3.5" /></Button></div>)}
       {!account.user && <div className="px-3 text-sm leading-relaxed text-muted-foreground"><Button variant="link" asChild className="px-0"><Link to="/auth">{es ? 'Inicia sesión' : 'Sign in'}<ArrowUpRight /></Link></Button><p>{es ? 'Tus conversaciones, en un solo lugar.' : 'Your conversations, in one place.'}</p></div>}
       {account.user && threads.data?.length === 0 && <p className="px-3 text-xs text-muted-foreground">{es ? 'Aún no hay conversaciones.' : 'No conversations yet.'}</p>}
       {(error || threads.isError) && <p role="alert" className="px-3 text-xs text-destructive">{error || (es ? 'No se pudieron cargar las conversaciones.' : 'Unable to load conversations.')}</p>}

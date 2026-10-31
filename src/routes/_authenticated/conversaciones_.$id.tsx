@@ -9,7 +9,7 @@ import type { ResearchMessage } from '@/lib/conversation-types';
 import { pageHead } from '@/lib/page-head';
 import { useI18n } from '@/lib/i18n';
 import { ArrowLeft } from 'lucide-react';
-export const Route = createFileRoute('/_authenticated/conversaciones_/$id')({ validateSearch: (search: Record<string, unknown>) => ({ q: typeof search['q'] === 'string' ? search['q'].slice(0,500) : '' }), head: () => pageHead('Conversación privada', 'Tu conversación con NAAT y sus fuentes, guardada de forma privada.', true), component: ConversationPage });
+export const Route = createFileRoute('/_authenticated/conversaciones_/$id')({ staticData: { sitemap: false }, validateSearch: (search: Record<string, unknown>) => ({ q: typeof search['q'] === 'string' ? search['q'].slice(0,500) : '' }), head: () => pageHead('Conversación privada', 'Tu conversación con NAAT y sus fuentes, guardada de forma privada.', true), component: ConversationPage });
 function ConversationPage() {
   const { id } = Route.useParams(); const { q } = Route.useSearch(); const read = useServerFn(readConversation); const { locale } = useI18n();
   const query = useQuery({ queryKey: ['conversation', id], queryFn: () => read({ data: { id } }), retry: false });

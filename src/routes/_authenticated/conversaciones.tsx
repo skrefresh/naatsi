@@ -8,7 +8,7 @@ import { createConversation } from '@/lib/conversations.functions';
 import { pageHead } from '@/lib/page-head';
 import { useI18n } from '@/lib/i18n';
 import { Plus } from 'lucide-react';
-export const Route = createFileRoute('/_authenticated/conversaciones')({ head: () => pageHead('Tus conversaciones', 'Conversaciones privadas y respuestas con fuentes guardadas en tu cuenta NAAT.', true), component: Conversations });
+export const Route = createFileRoute('/_authenticated/conversaciones')({ staticData: { sitemap: false }, head: () => pageHead('Tus conversaciones', 'Conversaciones privadas y respuestas con fuentes guardadas en tu cuenta NAAT.', true), component: Conversations });
 function Conversations() {
   const create = useServerFn(createConversation); const navigate = useNavigate(); const { locale } = useI18n(); const es = locale === 'es'; const [busy,setBusy] = useState(false); const [error,setError] = useState('');
   async function start() { setBusy(true); try { const thread = await create(); await navigate({ to: '/conversaciones/$id', params: { id: thread.id }, search: { q: '' } }); } catch { setError(es ? 'No se pudo crear la conversación.' : 'Unable to create conversation.'); } finally { setBusy(false); } }

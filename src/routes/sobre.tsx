@@ -4,9 +4,11 @@ import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { ArrowUpRight, Globe2 } from 'lucide-react';
 
-export const Route = createFileRoute("/sobre")({
+export const Route = createFileRoute("/sobre")({ staticData: { sitemap: true },
   head: () => ({
+    links: [{ rel: "canonical", href: "https://naatsi.lovable.app/sobre" }],
     meta: [
+      { property: "og:url", content: "https://naatsi.lovable.app/sobre" },
       { title: "Sobre Naat.si — una nueva forma de buscar y entender" },
       {
         name: "description",
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/sobre")({
       { property: "og:title", content: "Sobre Naat.si" },
       {
         property: "og:description",
-        content: "Nuestra misión, cómo trabajamos y por qué mostramos siempre las fuentes y las diferencias.",
+        content: "Nuestra misión, cómo comparamos las perspectivas disponibles y por qué mostramos fuentes, diferencias y límites.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -45,7 +47,7 @@ function About() {
       <h1 className="mt-4 max-w-2xl text-balance-tight font-display text-4xl font-bold leading-tight text-foreground sm:text-5xl">
         {t("about.headline")}
       </h1>
-      <div className="mt-8 flex items-center gap-3 text-sm text-brand"><Globe2 className="h-5 w-5" />{locale === 'es' ? 'México primero. Latinoamérica después. Perspectiva global.' : 'Mexico first. Latin America next. A global perspective.'}</div></div>
+      <div className="mt-8 flex items-center gap-3 text-sm text-brand"><Globe2 className="h-5 w-5" />{locale === 'es' ? 'Enfoque en México y Latinoamérica. Cobertura según las fuentes disponibles.' : 'A focus on Mexico and Latin America. Coverage depends on available sources.'}</div></div>
 
       <div className="mt-6 grid gap-x-14 md:grid-cols-2">
         {blocks.map((block, i) => (

@@ -14,20 +14,23 @@ import { createConversation } from "@/lib/conversations.functions";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/")({ staticData: { sitemap: true },
   head: () => ({
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", "@id": "https://naatsi.lovable.app/#website", name: "Naat.si", url: "https://naatsi.lovable.app/", inLanguage: "es", description: "Buscador de IA que compara las perspectivas disponibles y muestra las fuentes encontradas, con enfoque en México y Latinoamérica." }) }],
+    links: [{ rel: "canonical", href: "https://naatsi.lovable.app/" }],
     meta: [
-      { title: "Naat.si — Una pregunta. Todas las inteligencias. Una respuesta." },
+      { property: "og:url", content: "https://naatsi.lovable.app/" },
+      { title: "Naat.si — Buscador de IA en español con fuentes" },
       {
         name: "description",
         content:
-          "Haz una pregunta y Naat.si busca primero en fuentes de México y Latinoamérica, compara varias inteligencias artificiales y te da una respuesta de consenso con fuentes.",
+          "Busca en español con Naat.si: compara las perspectivas de IA disponibles y consulta las fuentes encontradas, con enfoque en México y Latinoamérica.",
       },
-      { property: "og:title", content: "Naat.si — Una pregunta. Todas las inteligencias. Una respuesta." },
+      { property: "og:title", content: "Naat.si — Buscador de IA en español con fuentes" },
       {
         property: "og:description",
         content:
-          "Haz una pregunta y Naat.si busca primero en fuentes de México y Latinoamérica, compara varias inteligencias artificiales y te da una respuesta de consenso con fuentes.",
+          "Busca en español con Naat.si: compara las perspectivas de IA disponibles y consulta las fuentes encontradas, con enfoque en México y Latinoamérica.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -75,7 +78,7 @@ function Home() {
               <span>{es ? 'Todas las inteligencias.' : 'All intelligences.'}</span>
               <span className="text-accent">{es ? 'Una respuesta.' : 'One answer.'}</span>
             </h2>
-            <p className="mt-5 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">{es ? 'Busca información, compara perspectivas de IA y descubre respuestas respaldadas por fuentes de México y Latinoamérica.' : 'Find information, compare AI perspectives and discover answers backed by sources from Mexico and Latin America.'}</p>
+            <p className="mt-5 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">{es ? 'Busca información en español, compara las perspectivas de IA disponibles y consulta las fuentes encontradas, con enfoque en México y Latinoamérica.' : 'Search information, compare available AI perspectives and consult retrieved sources, with a focus on Mexico and Latin America.'}</p>
             <div className="hero-search pointer-events-auto mt-7"><SearchBox value={question} onChange={setQuestion} onSubmit={ask} busy={busy} /></div>
             <p className="mt-3 text-xs text-muted-foreground">{es ? 'Sin cuenta. Las respuestas pueden contener errores.' : 'No account needed. Answers may contain errors.'}</p>
             <div className="pointer-events-auto mt-5 flex flex-wrap gap-x-3 gap-y-1">

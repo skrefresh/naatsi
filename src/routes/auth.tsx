@@ -11,7 +11,7 @@ import { useI18n } from '@/lib/i18n';
 import { pageHead } from '@/lib/page-head';
 import { lovable } from '@/integrations/lovable';
 
-export const Route = createFileRoute('/auth')({ head: () => pageHead('Acceso privado', 'Acceso seguro a tu cuenta de NAAT.', true), component: AuthPage });
+export const Route = createFileRoute('/auth')({ staticData: { sitemap: false }, head: () => pageHead('Acceso privado', 'Acceso seguro a tu cuenta de NAAT.', true), component: AuthPage });
 function AuthPage() {
   const { locale } = useI18n(); const es = locale === 'es';
   const account = useAccount(); const navigate = useNavigate();

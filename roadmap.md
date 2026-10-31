@@ -37,3 +37,8 @@
 - [ ] Connect GA4 measurement/report credentials and consent-aware tracking — blocked: analytics connection declined and service credentials unavailable.
 - [x] Verify authenticated administrator sign-in and private analytics access end to end.
 - [x] Verify public search, responsive layouts, legal links and signed-out access denial.
+
+## Google and AI search review
+- [x] Review published crawler access, rendering and Mexico keyword competition.
+- [x] Add router-derived sitemap, public canonical URLs and accurate product metadata/content.
+- [ ] Verify sitemap and rendered page metadata in preview.

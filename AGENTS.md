@@ -22,3 +22,6 @@
 - GA4 reporting uses a server-only Web Crypto service-account bridge and client query caching; missing credentials return unavailable metrics, never simulated visitors.
 - The Three.js analytics globe is dynamically imported after hydration and plots aggregate country centroids only; visitor identity and raw questions never enter analytics reports.
 - The public homepage globe uses a dynamically imported React Three Fiber scene with OrbitControls and illustrative geographic routes, not traffic data; this keeps browser-only rendering isolated and avoids implying analytics activity.
+
+- Sitemap URLs derive from required route-level staticData.sitemap decisions, with private subtrees excluded; this keeps discovery aligned with routing and prevents advertising account content.
+- Public canonical and og:url tags belong to leaf heads on the published origin; this avoids duplicate root canonicals and ambiguous page identity.

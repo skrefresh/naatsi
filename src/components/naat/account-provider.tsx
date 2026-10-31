@@ -18,6 +18,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     let active = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
+      if (event === 'PASSWORD_RECOVERY') window.sessionStorage.setItem('naat.password-recovery', '1');
+      if (event === 'SIGNED_OUT') window.sessionStorage.removeItem('naat.password-recovery');
       setUser(session?.user ?? null);
       setReady(true);
       if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) {

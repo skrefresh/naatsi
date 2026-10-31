@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import earthAsset from '@/assets/naat-earth.jpg.asset.json';
+import earthAsset from '@/assets/naat-earth-light.jpg';
 
 // Geographic context, not visitor locations or provider activity.
 const PLACES = [

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import earthAsset from '@/assets/naat-earth.jpg.asset.json';
+import earthAsset from '@/assets/naat-earth-light.jpg';
 
 // Geographic context, not visitor locations or provider activity.
 const PLACES = [
@@ -22,7 +22,7 @@ function position(lat: number, lon: number, radius = 1.018) {
 }
 type Palette = { light: string; line: string; node: string };
 function Network({ palette, paused, onSelect }: { palette: Palette; paused: boolean; onSelect: (name: string) => void }) {
-  const texture = useTexture(earthAsset.url); texture.colorSpace = THREE.SRGBColorSpace;
+  const texture = useTexture(earthAsset); texture.colorSpace = THREE.SRGBColorSpace;
   const pulse = useRef<THREE.Group>(null);
   const routes = useMemo(() => PLACES.slice(1).map(place => {
     const start = position(19.43, -99.13), end = position(place.lat, place.lon);

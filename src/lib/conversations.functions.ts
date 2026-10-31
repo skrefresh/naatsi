@@ -24,3 +24,8 @@ export const deleteConversation = createServerFn({ method: 'POST' }).middleware(
   if (error) throw new Error('No se pudo eliminar la conversación.');
   return { ok: true };
 });
+export const renameConversation = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => z.object({ id: z.string().uuid(), title: z.string().trim().min(1).max(100) }).parse(input)).handler(async ({ data, context }) => {
+  const result = await context.supabase.from('conversations').update({ title: data.title }).eq('id', data.id).eq('user_id', context.userId).select('id').single();
+  if (result.error) throw new Error('No se pudo renombrar la conversación.');
+  return { ok: true };
+});

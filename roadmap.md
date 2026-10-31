@@ -1,5 +1,10 @@
 # Redesign roadmap
 
+## Complete accounts
+- [ ] Complete signup, confirmation, sign-in and password recovery.
+- [ ] Add editable profile, avatar, preferences and password settings.
+- [ ] Complete saved chat management and verify account-to-chat journey.
+
 ## White AI workspace and private conversations
 - [ ] Apply a white theme across every page and restore light-surface logos.
 - [ ] Replace the entry-level search box with a professional multiline composer and focused workspace.

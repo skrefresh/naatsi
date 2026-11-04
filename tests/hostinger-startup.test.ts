@@ -50,3 +50,38 @@ describe('Hostinger Node input bootstrap', () => {
     expect(result.status).toBe(0);
   });
 });
+describe('Hostinger direct entry guard', () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = require('node:fs');
+  const { join, resolve } = require('node:path');
+  const { tmpdir } = require('node:os');
+  const patcher = resolve('deployment/patch-node-entry.mjs');
+
+  function fakeBuild(preset: string) {
+    const dir = mkdtempSync(join(tmpdir(), 'naat-entry-'));
+    mkdirSync(join(dir, '.output/server'), { recursive: true });
+    writeFileSync(join(dir, '.output/nitro.json'), JSON.stringify({ preset }));
+    writeFileSync(join(dir, '.output/server/index.mjs'),
+      `import { stdin } from 'node:process';\nlet n = 0; for await (const c of stdin) n += c.length;\nconsole.log('started', n);\n`);
+    return dir;
+  }
+
+  test('server entry started directly survives EEXIST after patching', () => {
+    const dir = fakeBuild('node-server');
+    expect(spawnSync('node', [patcher], { cwd: dir }).status).toBe(0);
+    const result = spawnSync('node', ['-e', `
+      Object.defineProperty(process, 'stdin', { configurable: true, get() {
+        throw Object.assign(new Error('open EEXIST'), { code: 'EEXIST' });
+      }});
+      import(${JSON.stringify(join(dir, '.output/server/index.mjs'))});
+    `], { cwd: dir, encoding: 'utf8' });
+    expect(result.stdout).toContain('started 0');
+    expect(result.status).toBe(0);
+  });
+
+  test('leaves non-Node (Cloudflare) builds untouched', () => {
+    const dir = fakeBuild('cloudflare-module');
+    const before = readFileSync(join(dir, '.output/server/index.mjs'), 'utf8');
+    expect(spawnSync('node', [patcher], { cwd: dir }).status).toBe(0);
+    expect(readFileSync(join(dir, '.output/server/index.mjs'), 'utf8')).toBe(before);
+  });
+});

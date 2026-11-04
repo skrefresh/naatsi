@@ -3,6 +3,17 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
+// Self-hosted Node servers may start without SUPABASE_* runtime variables.
+// Fall back to the public values baked in at build time so pages still render.
+if (typeof process !== "undefined" && process.env) {
+  if (!process.env["SUPABASE_URL"] && import.meta.env["VITE_SUPABASE_URL"]) {
+    process.env["SUPABASE_URL"] = import.meta.env["VITE_SUPABASE_URL"];
+  }
+  if (!process.env["SUPABASE_PUBLISHABLE_KEY"] && import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"]) {
+    process.env["SUPABASE_PUBLISHABLE_KEY"] = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  }
+}
+
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };

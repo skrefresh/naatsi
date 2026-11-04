@@ -11,8 +11,13 @@ const entry = path.join(serverDir, 'index.mjs');
 const realEntry = path.join(serverDir, 'naat-server.mjs');
 const MARKER = '// naat-startup-guard';
 
-if (!fs.existsSync(entry)) {
-  console.log('[naat] No Node server entry found; skipping startup guard.');
+// Only Node presets: Lovable's own Cloudflare build must stay untouched.
+let preset = '';
+try {
+  preset = JSON.parse(fs.readFileSync(path.resolve('.output/nitro.json'), 'utf8')).preset || '';
+} catch {}
+if (!fs.existsSync(entry) || !preset.startsWith('node')) {
+  console.log(`[naat] Not a Node server build (${preset || 'unknown'}); skipping startup guard.`);
   process.exit(0);
 }
 

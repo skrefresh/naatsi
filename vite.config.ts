@@ -37,10 +37,11 @@ export default defineConfig({
   // and "[...]", which some hosting file-sync steps drop, breaking every page.
   ...(selfHostPreset
     ? {
+        // rolldownConfig is passed through to Nitro but missing from the shared config's type.
         nitro: {
           preset: selfHostPreset,
           rolldownConfig: { output: { chunkFileNames: "_chunks/c-[hash].mjs" } },
-        },
+        } as { preset?: string },
       }
     : {}),
 });

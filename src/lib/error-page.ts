@@ -1,4 +1,28 @@
-export function renderErrorPage(): string {
+function debugEnabled(): boolean {
+  try {
+    return typeof process !== "undefined" && process.env?.["NAAT_DEBUG"] === "1";
+  } catch {
+    return false;
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+// Self-host diagnostics: with NAAT_DEBUG=1 the server error is shown on the page.
+// Never enabled by default, so visitors never see internal details.
+export function renderErrorPage(error?: unknown): string {
+  const detail =
+    error !== undefined && debugEnabled()
+      ? `<pre style="text-align:left;white-space:pre-wrap;font-size:12px;background:#fff;border:1px solid #d1d5db;padding:1rem;border-radius:0.375rem;max-width:60rem;overflow:auto">${escapeHtml(
+          error instanceof Error ? `${error.message}\n\n${error.stack ?? ""}` : String(error),
+        )}</pre>`
+      : "";
+  return renderErrorPageHtml(detail);
+}
+
+function renderErrorPageHtml(detail: string): string {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -24,6 +48,7 @@ export function renderErrorPage(): string {
         <button class="primary" onclick="location.reload()">Try again</button>
         <a class="secondary" href="/">Go home</a>
       </div>
+      ${detail}
     </div>
   </body>
 </html>`;

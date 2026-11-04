@@ -33,5 +33,14 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  ...(selfHostPreset ? { nitro: { preset: selfHostPreset } } : {}),
+  // Self-host: plain hash-only server file names. Default names contain "@", "+"
+  // and "[...]", which some hosting file-sync steps drop, breaking every page.
+  ...(selfHostPreset
+    ? {
+        nitro: {
+          preset: selfHostPreset,
+          rolldownConfig: { output: { chunkFileNames: "_chunks/c-[hash].mjs" } },
+        },
+      }
+    : {}),
 });

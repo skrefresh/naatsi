@@ -2,7 +2,7 @@
 
 ## Hostinger startup recovery
 - [x] Reproduce the EEXIST input-stream import failure and add a narrow Node startup safeguard.
-- [ ] Verify the safeguard and package updated source with required startup settings.
+- [x] Verify the safeguard (three tests and wrapper import check) and package updated source with required startup settings.
 - [ ] Confirm Hostinger deployment — blocked: runtime deployment is outside this workspace.
 
 ## Complete accounts

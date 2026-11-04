@@ -1,5 +1,10 @@
 # Redesign roadmap
 
+## Hostinger startup recovery
+- [x] Reproduce the EEXIST input-stream import failure and add a narrow Node startup safeguard.
+- [ ] Verify the safeguard and package updated source with required startup settings.
+- [ ] Confirm Hostinger deployment — blocked: runtime deployment is outside this workspace.
+
 ## Complete accounts
 - [x] Complete signup, confirmation, sign-in and password recovery; email confirmation delivery still requires a real inbox check.
 - [x] Add editable profile, avatar, preferences and password settings.

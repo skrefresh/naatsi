@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node deployment/patch-node-entry.mjs",
     "build:dev": "vite build --mode development",
-    "build:node": "NITRO_PRESET=node-server vite build",
+    "build:node": "NITRO_PRESET=node-server vite build && node deployment/patch-node-entry.mjs",
     "start": "node start.mjs",
     "preview": "vite preview",
     "lint": "eslint .",

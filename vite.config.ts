@@ -6,9 +6,12 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-// Self-hosting: `NITRO_PRESET=node-server npm run build` produces a Node server in .output/.
-// Lovable builds ignore this and keep their own target.
-const selfHostPreset = process.env["NITRO_PRESET"];
+// Self-hosting (Hostinger Node.js etc.): outside Lovable, a plain `npm run build`
+// produces a Node server in .output/server/index.mjs. Override with NITRO_PRESET.
+// Inside Lovable the shared config always pins its own Cloudflare target.
+const insideLovable =
+  process.env["LOVABLE_SANDBOX"] === "1" || !!process.env["DEV_SERVER__PROJECT_PATH"];
+const selfHostPreset = process.env["NITRO_PRESET"] || (insideLovable ? undefined : "node-server");
 
 export default defineConfig({
   tanstackStart: {

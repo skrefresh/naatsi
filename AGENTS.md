@@ -26,3 +26,4 @@
 - Sitemap URLs derive from required route-level staticData.sitemap decisions, with private subtrees excluded; this keeps discovery aligned with routing and prevents advertising account content.
 - Public canonical and og:url tags belong to leaf heads on the published origin; this avoids duplicate root canonicals and ambiguous page identity.
 - Outside the Lovable sandbox a plain `npm run build` targets node-server (vite.config detects the sandbox; NITRO_PRESET overrides), because hosts like Hostinger run the default build script; inside Lovable the Cloudflare target stays pinned. `start.mjs` loads `.env` then boots `.output/server/index.mjs`.
+- Self-hosted Node startup must run root `start.mjs`, which checks stdin through a CommonJS bootstrap before dotenv/Nitro imports; only EEXIST receives an empty readable fallback, preserving normal stdin and other failures.

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { authenticateConversationRequest } from '@/lib/conversation-auth.server';
 import { prepareNaatResearch } from '@/lib/naat/pipeline.server';
 import { SYNTHESIS_MODEL } from '@/lib/naat/ai-answer.server';
+import { SPANISH_ANSWER_INSTRUCTION } from '@/lib/naat/answer-policy';
 import type { Json } from '@/integrations/supabase/types';
 import type { ResearchMessage } from '@/lib/conversation-types';
 
@@ -34,14 +35,14 @@ export const Route = createFileRoute('/api/public/chat')({ staticData: { sitemap
   if (updated.error) return new Response('No se pudo actualizar la conversación.', { status: 500 });
   try {
     const previous = messages.slice(-7, -1).map(m => m.parts.filter(p => p.type === 'text').map(p => p.text).join(' ')).join('\n').slice(-6000);
-    const research = await prepareNaatResearch(previous ? `Conversation context: ${previous}\nCurrent question: ${question}` : question);
+    const research = await prepareNaatResearch(previous ? `Conversation context: ${previous}\nCurrent question: ${question}` : question, request.signal);
     const sourceContext = research.sources.map((s,i) => `[${i+1}] ${s.title}\n${s.url}\n${s.snippet}`).join('\n\n');
     const drafts = research.drafts.filter(d => d.status === 'ok').map(d => `${d.providerLabel}: ${d.text}`).join('\n\n');
     const result = streamText({
       model: createOpenAI({ apiKey }).responses(SYNTHESIS_MODEL),
       maxRetries: 0,
       abortSignal: request.signal,
-      system: `You are NAAT, a multi-AI research assistant. Respond in the language of the latest user message. Prioritize Mexico, then Latin America. Synthesize the independently generated perspectives against sources: prefer supported majority claims, clearly note disagreement or missing evidence. Consensus is not proof. Never invent URLs, facts or citations. Give a direct concise answer, 1–3 short paragraphs and optional key points. Use markdown and bracket citations [1]. If no sources were supplied, explicitly state that the answer is unverified. Never mention a judge or Lovable.\nRetrieved sources:\n${sourceContext || 'None available.'}\nIndependent perspectives:\n${drafts || 'None available.'}`,
+      system: `${SPANISH_ANSWER_INSTRUCTION}\nYou are NAAT, a multi-AI research assistant. Prioritize Mexico, then Latin America. Synthesize the independently generated perspectives against sources: prefer supported majority claims, clearly note disagreement or missing evidence. Consensus is not proof. Never invent URLs, facts or citations. Give a direct concise answer, 1–3 short paragraphs and optional key points. Use markdown and bracket citations [1]. If no sources were supplied, explicitly state that the answer is unverified. Never mention a judge or Lovable.\nRetrieved sources:\n${sourceContext || 'None available.'}\nIndependent perspectives:\n${drafts || 'None available.'}`,
       messages: await convertToModelMessages(messages.slice(-20)),
       providerOptions: { openai: { store: false, reasoningEffort: 'low' } },
     });

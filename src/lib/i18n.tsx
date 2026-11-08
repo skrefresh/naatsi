@@ -1,4 +1,5 @@
 import type React from "react";
+import { initialInterfaceLocale } from './naat/answer-policy';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Locale = "es" | "en";
@@ -249,19 +250,15 @@ type I18nValue = {
 
 const g = globalThis as { __naatI18nContext?: React.Context<I18nValue | null> };
 const I18nContext = (g.__naatI18nContext ??= createContext<I18nValue | null>(null));
-const STORAGE_KEY = "naat.locale";
-
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("es");
+  const [locale, setLocaleState] = useState<Locale>(initialInterfaceLocale);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "es" || stored === "en") setLocaleState(stored);
+    document.documentElement.lang = initialInterfaceLocale();
   }, []);
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
     document.documentElement.lang = next;
   }, []);
 

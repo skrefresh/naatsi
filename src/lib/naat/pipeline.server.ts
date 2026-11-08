@@ -2,6 +2,8 @@ import { generateGroundedAnswer } from "./ai-answer.server";
 import { collectPerspectives } from "./perspectives.server";
 import { planQuery } from "./router";
 import type { NaatAnswer, NaatSource, QueryPlan } from "./types";
+import { REGIONAL_SEARCH_TIMEOUT_MS, FALLBACK_SEARCH_TIMEOUT_MS } from './answer-policy';
+import { researchFetch } from './research-fetch.server';
 
 type WikipediaPage = {
   pageid?: number;
@@ -11,7 +13,7 @@ type WikipediaPage = {
   fullurl?: string;
 };
 
-async function searchWikipedia(question: string, plan: QueryPlan): Promise<NaatSource[]> {
+async function searchWikipedia(question: string, plan: QueryPlan, signal?: AbortSignal): Promise<NaatSource[]> {
   const url = new URL(`https://${plan.language}.wikipedia.org/w/api.php`);
   url.searchParams.set("action", "query");
   url.searchParams.set("generator", "search");
@@ -24,9 +26,9 @@ async function searchWikipedia(question: string, plan: QueryPlan): Promise<NaatS
   url.searchParams.set("format", "json");
   url.searchParams.set("origin", "*");
 
-  const response = await fetch(url, {
+  const response = await researchFetch(url, {
     headers: { Accept: "application/json", "User-Agent": "Naat.si/1.0 sourced-answer" },
-  });
+  }, FALLBACK_SEARCH_TIMEOUT_MS, signal);
   if (!response.ok) throw new Error("wikipedia_request_failed");
 
   const payload = (await response.json()) as { query?: { pages?: Record<string, WikipediaPage> } };
@@ -45,7 +47,7 @@ async function searchWikipedia(question: string, plan: QueryPlan): Promise<NaatS
     .slice(0, plan.maxSources);
 }
 
-async function searchBrave(question: string, plan: QueryPlan): Promise<NaatSource[]> {
+async function searchBrave(question: string, plan: QueryPlan, signal?: AbortSignal): Promise<NaatSource[]> {
   const key = process.env["BRAVE_SEARCH_API_KEY"];
   if (!key) throw new Error("brave_not_configured");
 
@@ -55,9 +57,9 @@ async function searchBrave(question: string, plan: QueryPlan): Promise<NaatSourc
   url.searchParams.set("search_lang", plan.language);
   if (plan.freshness === "high") url.searchParams.set("freshness", "pw");
 
-  const response = await fetch(url, {
+  const response = await researchFetch(url, {
     headers: { Accept: "application/json", "X-Subscription-Token": key },
-  });
+  }, FALLBACK_SEARCH_TIMEOUT_MS, signal);
   if (!response.ok) throw new Error("brave_request_failed");
 
   const payload = (await response.json()) as {
@@ -84,12 +86,12 @@ async function searchBrave(question: string, plan: QueryPlan): Promise<NaatSourc
 
 // Mexico-first web retrieval via Google Search grounding: Mexican sources,
 // then the rest of Latin America, then anything else.
-async function searchRegionalWeb(question: string, plan: QueryPlan): Promise<NaatSource[]> {
+async function searchRegionalWeb(question: string, plan: QueryPlan, signal?: AbortSignal): Promise<NaatSource[]> {
   const key = process.env["GEMINI_API_KEY"];
   if (!key) throw new Error("gemini_not_configured");
   const instruction =
     "Busca en la web priorizando en este orden: 1) fuentes de México (sitios .mx, gobierno, universidades y medios mexicanos), 2) fuentes de Latinoamérica, 3) otras fuentes solo si faltan datos. Resume los hallazgos clave con datos concretos en 4 a 6 frases en español.";
-  const res = await fetch(
+  const res = await researchFetch(
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
     {
       method: "POST",
@@ -98,7 +100,7 @@ async function searchRegionalWeb(question: string, plan: QueryPlan): Promise<Naa
         tools: [{ google_search: {} }],
         contents: [{ role: "user", parts: [{ text: `${instruction}\n\nPregunta: ${question}` }] }],
       }),
-    },
+    }, REGIONAL_SEARCH_TIMEOUT_MS, signal,
   );
   if (!res.ok) throw new Error(`regional_search_${res.status}`);
   type Chunk = { web?: { uri?: string; title?: string } };
@@ -141,24 +143,21 @@ async function searchRegionalWeb(question: string, plan: QueryPlan): Promise<Naa
     .slice(0, plan.maxSources);
 }
 
-async function retrieveSources(question: string, plan: QueryPlan) {
+async function retrieveSources(question: string, plan: QueryPlan, signal?: AbortSignal) {
   const providerErrors: string[] = [];
   try {
-    const regional = await searchRegionalWeb(question, plan);
+    const regional = await searchRegionalWeb(question, plan, signal);
     if (regional.length > 0) return { sources: regional, providerErrors };
   } catch (error) {
     console.warn("naat_regional_search_failed", error instanceof Error ? error.message : "unknown");
     providerErrors.push("regional_fallback");
   }
-  try {
-    const braveSources = await searchBrave(question, plan);
-    if (braveSources.length > 0) return { sources: braveSources, providerErrors };
-  } catch {
-    providerErrors.push("search_fallback");
-  }
-
-  // No sources is not fatal: the models answer from their own knowledge and say so.
-  const sources = await searchWikipedia(question, plan).catch(() => []);
+  // Fetch fallbacks together, but still prefer Brave over Wikipedia.
+  const [braveSources, wikipediaSources] = await Promise.all([
+    searchBrave(question, plan, signal).catch(() => { providerErrors.push('search_fallback'); return []; }),
+    searchWikipedia(question, plan, signal).catch(() => []),
+  ]);
+  const sources = braveSources.length ? braveSources : wikipediaSources;
   if (sources.length === 0) providerErrors.push("no_sources");
   return { sources, providerErrors };
 }
@@ -209,9 +208,11 @@ export async function runNaatSearch(question: string, previousQuestion?: string)
   }
 }
 
-export async function prepareNaatResearch(question: string) {
+export async function prepareNaatResearch(question: string, signal?: AbortSignal) {
   const plan = planQuery(question);
-  const { sources } = await retrieveSources(question, plan);
-  const drafts = await collectPerspectives(question, plan.language, sources);
+  const { sources } = await retrieveSources(question, plan, signal);
+  signal?.throwIfAborted();
+  const drafts = await collectPerspectives(question, plan.language, sources, signal);
+  signal?.throwIfAborted();
   return { plan, sources, drafts };
 }

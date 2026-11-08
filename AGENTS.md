@@ -14,6 +14,7 @@
 - Dark-surface branding uses one shared uploaded asset through the logo components; this prevents inconsistent header, footer and hero treatments.
 - Visitor answers use a public server function backed by server-only direct OpenAI synthesis and source-retrieval modules; this protects credentials while keeping the question form account-free.
 - Answers cross-check independent external-provider drafts before direct OpenAI synthesis; final synthesis is not included as an independent perspective, avoiding duplicate votes and visible judge roles.
+- Shared answer-policy rules drive initial interface language and all generation paths; optional research fetches use cancellable per-provider deadlines and concurrent ordered fallbacks so a stalled provider cannot hold the answer indefinitely.
 - Private account conversations use owner-scoped conversation/message tables and route-derived thread IDs under the authenticated layout; each thread restores independently across devices.
 - Account chat uses AI SDK UI-message streaming, AI Elements message/composer primitives and server-side persistence in the stream completion callback; the public search compatibility endpoint remains unchanged.
 - Account profiles and roles are separate, with no client role mutation; privileged analytics RPCs validate the caller's role via their RLS-scoped client before contacting providers.

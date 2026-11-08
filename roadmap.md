@@ -1,8 +1,8 @@
 # Redesign roadmap
 
 ## Spanish and answer speed
-- [ ] Start each visit in Spanish and enforce Spanish for all new AI answers.
-- [ ] Bound slow external providers, keep independent cross-checks, and verify response times.
+- [x] Start each visit in Spanish and enforce Spanish for all new AI answers; public and signed-in English override questions returned Spanish.
+- [x] Bound slow external providers, keep independent cross-checks, and verify response times: public test fell from 52.4s to 31.4s; saved chat completed in 26.4s and restored after reload. Provider timeouts can reduce source coverage; speed varies by request.
 
 ## Hostinger startup recovery
 - [x] Reproduce the EEXIST input-stream import failure and add a narrow Node startup safeguard.

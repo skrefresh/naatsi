@@ -1,9 +1,13 @@
 # Redesign roadmap
 
+## Spanish and answer speed
+- [ ] Start each visit in Spanish and enforce Spanish for all new AI answers.
+- [ ] Bound slow external providers, keep independent cross-checks, and verify response times.
+
 ## Hostinger startup recovery
 - [x] Reproduce the EEXIST input-stream import failure and add a narrow Node startup safeguard.
 - [x] Verify the safeguard (three tests and wrapper import check) and package updated source with required startup settings.
-- [ ] Confirm Hostinger deployment — blocked: runtime deployment is outside this workspace.
+- [x] Confirm Hostinger deployment — user confirmed the latest build works.
 
 ## Complete accounts
 - [x] Complete signup, confirmation, sign-in and password recovery; email confirmation delivery still requires a real inbox check.

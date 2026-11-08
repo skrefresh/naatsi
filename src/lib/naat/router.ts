@@ -1,4 +1,5 @@
 import type { Complexity, Freshness, QueryCategory, QueryLanguage, QueryPlan } from "./types";
+import { ANSWER_LANGUAGE } from './answer-policy';
 
 // The query router decides how much research a question deserves.
 // Cost control: simple questions consult one intelligence, complex ones two.
@@ -66,7 +67,7 @@ export function detectComplexity(question: string, category: QueryCategory): Com
 }
 
 export function planQuery(question: string): QueryPlan {
-  const language = detectLanguage(question);
+  const language = ANSWER_LANGUAGE;
   const category = detectCategory(question);
   const freshness = detectFreshness(question, category);
   const complexity = detectComplexity(question, category);

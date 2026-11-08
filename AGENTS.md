@@ -16,6 +16,7 @@
 - Answers cross-check independent external-provider drafts before direct OpenAI synthesis; final synthesis is not included as an independent perspective, avoiding duplicate votes and visible judge roles.
 - Shared answer-policy rules drive initial interface language and all generation paths; optional research fetches use cancellable per-provider deadlines and concurrent ordered fallbacks so a stalled provider cannot hold the answer indefinitely.
 - Private account conversations use owner-scoped conversation/message tables and route-derived thread IDs under the authenticated layout; each thread restores independently across devices.
+- Conversation creation uses shared allowlisted error codes rather than raw service messages; deployment failures stay diagnosable without exposing credentials or private configuration.
 - Account chat uses AI SDK UI-message streaming, AI Elements message/composer primitives and server-side persistence in the stream completion callback; the public search compatibility endpoint remains unchanged.
 - Account profiles and roles are separate, with no client role mutation; privileged analytics RPCs validate the caller's role via their RLS-scoped client before contacting providers.
 - Profile photos live in a private owner-folder storage bucket and are rendered through temporary signed URLs; account fields are validated server-side and never grant privileges.

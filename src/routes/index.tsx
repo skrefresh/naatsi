@@ -11,6 +11,7 @@ import { SearchBox } from "@/components/naat/search-box";
 import { SubscribeBox } from "@/components/naat/subscribe-box";
 import { useAccount } from "@/components/naat/account-provider";
 import { createConversation } from "@/lib/conversations.functions";
+import { conversationErrorMessage } from "@/lib/conversation-errors";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
@@ -55,7 +56,7 @@ function Home() {
     if (!account.user) { navigate({ to: "/buscar", search: { q: value, context: '' } }); return; }
     setBusy(true); setError('');
     try { const thread = await create(); await navigate({ to: '/conversaciones/$id', params: { id: thread.id }, search: { q: value } }); }
-    catch { setError(es ? 'No se pudo crear la conversación.' : 'Unable to create conversation.'); } finally { setBusy(false); }
+    catch (error) { setError(conversationErrorMessage(error, es)); } finally { setBusy(false); }
   }
 
   return (

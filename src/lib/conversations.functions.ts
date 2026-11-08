@@ -9,7 +9,11 @@ export const listConversations = createServerFn({ method: 'GET' }).middleware([r
 });
 export const createConversation = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.from('conversations').insert({ user_id: context.userId }).select('id').single();
-  if (error) throw new Error('No se pudo crear la conversación.');
+  if (error) {
+    // Log only the service code, not tokens, request headers or private data.
+    console.error('conversation_create_failed', { code: error.code });
+    throw new Error('CHAT_SAVE: No se pudo crear la conversación.');
+  }
   return data;
 });
 export const readConversation = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(input => z.object({ id: z.string().uuid() }).parse(input)).handler(async ({ data, context }) => {

@@ -1,5 +1,10 @@
 # Redesign roadmap
 
+## Hostinger signed-in conversations
+- [x] Verify local authenticated creation and inspect the deployed endpoint; local creation succeeds and Hostinger rejects missing credentials normally.
+- [x] Add safe error codes across conversation creation buttons and server-side save-error codes.
+- [ ] Identify and fix the Hostinger-only signed-in failure — blocked: runtime error or updated on-screen error code needed; authenticated Hostinger access is unavailable.
+
 ## Spanish and answer speed
 - [x] Start each visit in Spanish and enforce Spanish for all new AI answers; public and signed-in English override questions returned Spanish.
 - [x] Bound slow external providers, keep independent cross-checks, and verify response times: public test fell from 52.4s to 31.4s; saved chat completed in 26.4s and restored after reload. Provider timeouts can reduce source coverage; speed varies by request.

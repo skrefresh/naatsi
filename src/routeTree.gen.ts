@@ -21,9 +21,6 @@ import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedConversacionesRouteImport } from './routes/_authenticated/conversaciones'
-import { Route as ConceptoARouteImport } from './routes/concepto_.a'
-import { Route as ConceptoBRouteImport } from './routes/concepto_.b'
-import { Route as ConceptoCRouteImport } from './routes/concepto_.c'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
 import { Route as AuthenticatedConversacionesIdRouteImport } from './routes/_authenticated/conversaciones_.$id'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
@@ -89,21 +86,6 @@ const AuthenticatedConversacionesRoute =
     path: '/conversaciones',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ConceptoARoute = ConceptoARouteImport.update({
-  id: '/concepto_/a',
-  path: '/concepto/a',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConceptoBRoute = ConceptoBRouteImport.update({
-  id: '/concepto_/b',
-  path: '/concepto/b',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConceptoCRoute = ConceptoCRouteImport.update({
-  id: '/concepto_/c',
-  path: '/concepto/c',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedAdminAnalyticsRoute =
   AuthenticatedAdminAnalyticsRouteImport.update({
     id: '/admin/analytics',
@@ -139,9 +121,6 @@ export interface FileRoutesByFullPath {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/conversaciones': typeof AuthenticatedConversacionesRoute
-  '/concepto/a': typeof ConceptoARoute
-  '/concepto/b': typeof ConceptoBRoute
-  '/concepto/c': typeof ConceptoCRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/conversaciones/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -159,9 +138,6 @@ export interface FileRoutesByTo {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/conversaciones': typeof AuthenticatedConversacionesRoute
-  '/concepto/a': typeof ConceptoARoute
-  '/concepto/b': typeof ConceptoBRoute
-  '/concepto/c': typeof ConceptoCRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/conversaciones/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -181,9 +157,6 @@ export interface FileRoutesById {
   '/terminos': typeof TerminosRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/conversaciones': typeof AuthenticatedConversacionesRoute
-  '/concepto_/a': typeof ConceptoARoute
-  '/concepto_/b': typeof ConceptoBRoute
-  '/concepto_/c': typeof ConceptoCRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/conversaciones_/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -203,9 +176,6 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/account'
     | '/conversaciones'
-    | '/concepto/a'
-    | '/concepto/b'
-    | '/concepto/c'
     | '/admin/analytics'
     | '/conversaciones/$id'
     | '/api/public/ask'
@@ -223,9 +193,6 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/account'
     | '/conversaciones'
-    | '/concepto/a'
-    | '/concepto/b'
-    | '/concepto/c'
     | '/admin/analytics'
     | '/conversaciones/$id'
     | '/api/public/ask'
@@ -244,9 +211,6 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/_authenticated/account'
     | '/_authenticated/conversaciones'
-    | '/concepto_/a'
-    | '/concepto_/b'
-    | '/concepto_/c'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/conversaciones_/$id'
     | '/api/public/ask'
@@ -264,9 +228,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   TerminosRoute: typeof TerminosRoute
-  ConceptoARoute: typeof ConceptoARoute
-  ConceptoBRoute: typeof ConceptoBRoute
-  ConceptoCRoute: typeof ConceptoCRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
 }
@@ -357,27 +318,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConversacionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/concepto_/a': {
-      id: '/concepto_/a'
-      path: '/concepto/a'
-      fullPath: '/concepto/a'
-      preLoaderRoute: typeof ConceptoARouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/concepto_/b': {
-      id: '/concepto_/b'
-      path: '/concepto/b'
-      fullPath: '/concepto/b'
-      preLoaderRoute: typeof ConceptoBRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/concepto_/c': {
-      id: '/concepto_/c'
-      path: '/concepto/c'
-      fullPath: '/concepto/c'
-      preLoaderRoute: typeof ConceptoCRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/admin/analytics': {
       id: '/_authenticated/admin/analytics'
       path: '/admin/analytics'
@@ -437,9 +377,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   TerminosRoute: TerminosRoute,
-  ConceptoARoute: ConceptoARoute,
-  ConceptoBRoute: ConceptoBRoute,
-  ConceptoCRoute: ConceptoCRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
 }

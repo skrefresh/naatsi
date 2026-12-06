@@ -8,20 +8,29 @@ function agreementCopy(level: "high" | "partial" | "divergent" | undefined, es: 
   return es ? "Aún abierto" : "Still open";
 }
 
+function cited(text: string) {
+  return new Set([...text.matchAll(/\[(\d+)\]/g)].map((match) => Number(match[1])));
+}
+
 export function Convergence({ live }: { live: LiveAnswerState }) {
   const { locale } = useI18n();
   const es = locale === "es";
-  const moving = live.status === "running";
-  const converging = live.text.trim().length > 24;
   const prose = live.text.replace(/\n?AGREEMENT:\s*(high|partial|divergent)\s*$/i, "");
+  const lights = cited(live.text);
+  const voices = live.orbs.slice(0, 3);
+  const paths = [
+    "M8 24 C 180 24, 250 78, 340 78",
+    "M8 78 H 340",
+    "M8 132 C 180 132, 250 78, 340 78",
+  ];
 
   return (
     <section
-      className={`convergence${moving ? " is-live" : ""}${converging ? " is-converging" : ""}`}
+      className="convergence"
       aria-label={es ? "Cómo se forma la respuesta" : "How the answer forms"}
     >
-      <div className="convergence-sources">
-        <p className="convergence-kicker">
+      <figure className="constellation">
+        <figcaption className="convergence-kicker">
           {live.sources.length
             ? es
               ? `${live.sources.length} fuentes`
@@ -29,32 +38,74 @@ export function Convergence({ live }: { live: LiveAnswerState }) {
             : es
               ? "Buscando fuentes"
               : "Looking for sources"}
-        </p>
-        <ul>
-          {live.sources.slice(0, 6).map((source, index) => (
+        </figcaption>
+        {live.sources.length > 0 && (
+          <svg viewBox="0 0 120 70" aria-hidden="true">
+            {live.sources.slice(0, 5).map((source, index, list) => {
+              const next = list[index + 1];
+              if (!next) return null;
+              const a = point(index, list.length);
+              const b = point(index + 1, list.length);
+              return <line key={`${source.id}-line`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+            })}
+            {live.sources.slice(0, 5).map((source, index, list) => {
+              const spot = point(index, list.length);
+              return (
+                <circle
+                  key={source.id}
+                  cx={spot.x}
+                  cy={spot.y}
+                  r="1.8"
+                  className={lights.has(index + 1) ? "is-lit" : undefined}
+                />
+              );
+            })}
+          </svg>
+        )}
+        <ol>
+          {live.sources.slice(0, 5).map((source, index) => (
             <li key={source.id}>
-              <a href={source.url} target="_blank" rel="noopener noreferrer">
-                <span>{index + 1}</span>
-                {source.domain}
+              <a
+                href={source.url}
+                className={lights.has(index + 1) ? "is-lit" : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {index + 1} {source.domain}
               </a>
             </li>
           ))}
-        </ul>
-      </div>
+        </ol>
+      </figure>
 
-      {live.orbs.length > 0 && (
-        <ul className="convergence-orbs">
-          {live.orbs.map((orb) => (
-            <li key={orb.id} className={orb.done ? "is-done" : undefined}>
-              <span className="orb" aria-hidden="true" />
-              <p className="orb-label">{orb.label}</p>
-              <p className="orb-text">{orb.text.slice(-180)}</p>
-            </li>
+      <figure className="thread-braid" aria-label={es ? "Hilos de los modelos" : "Model threads"}>
+        <svg viewBox="0 0 640 160" aria-hidden="true">
+          <defs>
+            <linearGradient id="naat-thread" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#b6e34a" />
+              <stop offset="0.35" stopColor="#14b8b8" />
+              <stop offset="0.7" stopColor="#3b6bff" />
+              <stop offset="1" stopColor="#7c4dff" />
+            </linearGradient>
+          </defs>
+          {(voices.length ? voices : [{ id: "naat" }]).map((voice, index) => (
+            <path key={voice.id} d={paths[index] ?? paths[1]} />
           ))}
-        </ul>
-      )}
+          <path d="M340 78 H 632" />
+        </svg>
+        {voices.length > 0 && (
+          <ol>
+            {voices.map((voice) => (
+              <li key={voice.id}>
+                <strong>{voice.label}</strong>
+                <span>{voice.text.slice(-160)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </figure>
 
-      <div className="convergence-answer">
+      <div>
         <p className="convergence-kicker">
           <span className={`agreement-mark is-${live.answer?.agreementLevel ?? "open"}`} />
           {agreementCopy(live.answer?.agreementLevel, es)}
@@ -70,4 +121,9 @@ export function Convergence({ live }: { live: LiveAnswerState }) {
       </div>
     </section>
   );
+}
+
+function point(index: number, count: number) {
+  const span = Math.max(count - 1, 1);
+  return { x: 12 + (index / span) * 96, y: 18 + ((index * 17) % 40) };
 }

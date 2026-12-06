@@ -1,4 +1,4 @@
-import { ClientOnly, createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,11 +8,9 @@ import {
   Layers,
   Search,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useHomeMotion } from "@/hooks/use-home-motion";
-const LiveGlobe = lazy(() => import("@/components/naat/live-globe"));
-import valley from "@/assets/naat-valley-hero.webp";
 import { ProviderTiles } from "@/components/naat/provider-logos";
 import { SearchBox } from "@/components/naat/search-box";
 import { SubscribeBox } from "@/components/naat/subscribe-box";
@@ -72,17 +70,6 @@ function Home() {
   const create = useServerFn(createConversation);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [showGlobe, setShowGlobe] = useState(false);
-  useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1024px)");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-      ?.saveData;
-    const enable = () => setShowGlobe(wide.matches && !reduce.matches && !saveData);
-    enable();
-    wide.addEventListener("change", enable);
-    return () => wide.removeEventListener("change", enable);
-  }, []);
 
   async function ask(value: string) {
     if (busy) return;
@@ -119,29 +106,20 @@ function Home() {
             {es ? "Búsqueda abierta · Beta" : "Open search · Beta"}
           </span>
         </div>
-        <div className="hero-orbit" aria-hidden="true" />
-        {showGlobe && (
-          <div className="hero-globe-layer">
-            <ClientOnly fallback={<div className="globe-loading" />}>
-              <Suspense fallback={<div className="globe-loading" />}>
-                <LiveGlobe es={es} />
-              </Suspense>
-            </ClientOnly>
-          </div>
-        )}
-        <div className="hero-copy pointer-events-none relative z-10 mx-auto max-w-6xl px-5 pb-10 pt-8 sm:px-6 sm:pt-12">
+        <div className="hero-copy pointer-events-none relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-6 sm:pt-24">
           <div className="hero-copy-inner">
             <p className="pointer-events-auto page-eyebrow">
               {es ? "México y Latinoamérica" : "Mexico and Latin America"}
             </p>
-            <h1 className="hero-headline mt-6 font-display font-semibold">
-              <span>{es ? "Varias mentes." : "Several minds."}</span>
-              <span>{es ? "Una sola respuesta." : "One answer."}</span>
+            <h1 className="hero-headline mt-6 font-display">
+              <span>{es ? "La pregunta" : "The question"}</span>
+              <span>{es ? "queda en una" : "stays on one"}</span>
+              <span>{es ? "línea." : "line."}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
               {es
-                ? "Naat deja que cada modelo busque por su cuenta. Ves las fuentes en cuanto aparecen, y las voces se acercan hasta quedar en una respuesta que dice dónde coinciden, dónde no, y qué sigue incierto."
-                : "Naat lets each model search on its own. Sources appear as soon as they exist, and the voices draw together into one answer that shows agreement, disagreement and what is still uncertain."}
+                ? "Cada modelo es un hilo. La respuesta es el trenzado, con las fuentes a la vista y una marca clara de acuerdo, desacuerdo o duda."
+                : "Each model is a thread. The answer is the braid, with sources in view and a clear mark of agreement, disagreement or doubt."}
             </p>
             <div className="hero-search pointer-events-auto mt-7">
               <SearchBox value={question} onChange={setQuestion} onSubmit={ask} busy={busy} />
@@ -318,18 +296,7 @@ function Home() {
           </div>
         </div>
       </section>
-      <section className="signup-landscape relative isolate overflow-hidden border-t border-border">
-        <img
-          src={valley}
-          alt=""
-          aria-hidden="true"
-          width={1280}
-          height={726}
-          decoding="async"
-          loading="lazy"
-          className="signup-image absolute inset-0 -z-20 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-background/85" />
+      <section className="border-t border-border">
         <div data-reveal className="mx-auto max-w-3xl px-5 py-14 sm:px-6 sm:py-20">
           <SubscribeBox />
         </div>

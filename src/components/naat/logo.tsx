@@ -1,4 +1,5 @@
-import heroLogo from "@/assets/naat-logo-hero.png";
+import lightLogo from "@/assets/naat-logo-hero.png";
+import darkLogo from "@/assets/naat-logo-hero-dark.png";
 import { cn } from "@/lib/utils";
 
 const frame = {
@@ -13,7 +14,7 @@ export function NaatMark({ className }: { className?: string }) {
       className={cn("relative block aspect-square overflow-hidden", className)}
       aria-hidden="true"
     >
-      <img src={heroLogo} alt="" className="absolute inset-y-0 left-0 h-full w-auto max-w-none" />
+      <img src={lightLogo} alt="" className="absolute inset-y-0 left-0 h-full w-auto max-w-none" />
     </span>
   );
 }
@@ -21,41 +22,33 @@ export function NaatMark({ className }: { className?: string }) {
 export function NaatLogo({
   className,
   size = "md",
-  plate = false,
 }: {
   className?: string;
   size?: "sm" | "md" | "lg";
-  /** White chip so the navy wordmark stays readable on a dark canvas. */
-  plate?: boolean;
 }) {
-  const image = (
-    <img
-      src={heroLogo}
-      alt="Naat.si"
-      width={543}
-      height={139}
-      decoding="async"
-      className={cn("block object-contain object-left", frame[size], className)}
-    />
-  );
-  if (!plate) return image;
+  const dimensions = frame[size];
   return (
-    <span className="inline-flex items-center rounded-full bg-white px-3 py-1.5">{image}</span>
+    <span className={cn("brand-lockup", className)}>
+      <img
+        src={lightLogo}
+        alt="Naat.si"
+        width={543}
+        height={139}
+        decoding="async"
+        className={cn("logo-on-light block object-contain object-left", dimensions)}
+      />
+      <img
+        src={darkLogo}
+        alt=""
+        width={543}
+        height={139}
+        decoding="async"
+        className={cn("logo-on-dark block object-contain object-left", dimensions)}
+      />
+    </span>
   );
 }
 
-export function NaatFullLockup({
-  className,
-  plate = false,
-}: {
-  className?: string;
-  plate?: boolean;
-}) {
-  return (
-    <NaatLogo
-      size="lg"
-      plate={plate}
-      className={cn("h-12 w-auto max-w-[16rem] sm:h-14", className)}
-    />
-  );
+export function NaatFullLockup({ className }: { className?: string }) {
+  return <NaatLogo size="lg" className={cn("[&_img]:h-12 sm:[&_img]:h-14", className)} />;
 }

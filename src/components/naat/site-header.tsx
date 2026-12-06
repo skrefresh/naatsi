@@ -3,6 +3,7 @@ import { ArrowUpRight, Menu, X, ShieldCheck, UserRound, MessageSquare } from "lu
 import { useState } from "react";
 import { NaatLogo } from "./logo";
 import { LocaleSwitch } from "./locale-switch";
+import { ThemeToggle } from "./theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -15,11 +16,27 @@ export function SiteHeader() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const account = useAccount();
-  const accountLink = <Button variant="outline" size="sm" asChild className="max-w-48"><Link to={account.user ? "/account" : "/auth"}><UserRound className="h-4 w-4 shrink-0" /><span className="truncate">{account.user ? (account.displayName || (t("nav.signin") === "Sign in" ? "Account" : "Mi cuenta")) : t("nav.signin")}</span><ArrowUpRight className="h-3 w-3 shrink-0" /></Link></Button>;
+  const accountLink = (
+    <Button variant="outline" size="sm" asChild className="max-w-48">
+      <Link to={account.user ? "/account" : "/auth"}>
+        <UserRound className="h-4 w-4 shrink-0" />
+        <span className="truncate">
+          {account.user
+            ? account.displayName || (t("nav.signin") === "Sign in" ? "Account" : "Mi cuenta")
+            : t("nav.signin")}
+        </span>
+        <ArrowUpRight className="h-3 w-3 shrink-0" />
+      </Link>
+    </Button>
+  );
 
   const nav = (
     <>
-      <Link to="/" className={linkClass} activeProps={{ className: cn(linkClass, "text-foreground") }}>
+      <Link
+        to="/"
+        className={linkClass}
+        activeProps={{ className: cn(linkClass, "text-foreground") }}
+      >
         {t("nav.search")}
       </Link>
       <Link
@@ -29,10 +46,21 @@ export function SiteHeader() {
       >
         {t("nav.how")}
       </Link>
-      <Link to="/sobre" className={linkClass} activeProps={{ className: cn(linkClass, "text-foreground") }}>
+      <Link
+        to="/sobre"
+        className={linkClass}
+        activeProps={{ className: cn(linkClass, "text-foreground") }}
+      >
         {t("nav.about")}
       </Link>
-      {account.user && <Link to="/conversaciones" className={linkClass}><span className="flex items-center gap-2"><MessageSquare className="h-4 w-4" />{t('nav.signin') === 'Sign in' ? 'Conversations' : 'Conversaciones'}</span></Link>}
+      {account.user && (
+        <Link to="/conversaciones" className={linkClass}>
+          <span className="flex items-center gap-2">
+            <MessageSquare className="h-4 w-4" />
+            {t("nav.signin") === "Sign in" ? "Conversations" : "Conversaciones"}
+          </span>
+        </Link>
+      )}
     </>
   );
 
@@ -43,11 +71,20 @@ export function SiteHeader() {
           <NaatLogo size="md" />
         </Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-8 md:flex">{nav}</nav>
+        <nav aria-label="Principal" className="hidden items-center gap-8 md:flex">
+          {nav}
+        </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
           <LocaleSwitch />
-          {account.isAdmin && <Button variant="ghost" size="icon" asChild title="Analytics"><Link to="/admin/analytics" aria-label="Analytics"><ShieldCheck className="h-4 w-4" /></Link></Button>}
+          {account.isAdmin && (
+            <Button variant="ghost" size="icon" asChild title="Analytics">
+              <Link to="/admin/analytics" aria-label="Analytics">
+                <ShieldCheck className="h-4 w-4" />
+              </Link>
+            </Button>
+          )}
           {accountLink}
         </div>
 
@@ -70,7 +107,10 @@ export function SiteHeader() {
             {nav}
           </nav>
           <div className="mt-6 flex items-center justify-between" onClick={() => setOpen(false)}>
-            <LocaleSwitch />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <LocaleSwitch />
+            </div>
             {accountLink}
           </div>
         </div>

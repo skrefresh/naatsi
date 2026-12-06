@@ -9,8 +9,11 @@ import { collectPerspectives } from "./perspectives.server";
 import { GEMINI_GROUNDING_MODEL } from "./provider-catalog";
 import { markFailure, NaatProviderError, ProviderHttpError } from "./provider-health";
 import { hasConfiguredProvider } from "./providers.server";
+import { questionKey } from "./question-key";
 import { planQuery } from "./router";
+import { searchCache, answerCache } from "./answer-store";
 import { duckDuckGoSources, preferRegionalSources } from "./search-parse";
+import { logNaatTiming } from "./timing";
 import type { NaatAnswer, NaatSource, QueryPlan } from "./types";
 import { researchFetch } from "./research-fetch.server";
 
@@ -219,7 +222,7 @@ async function searchRegionalWeb(
   return preferRegionalSources(sources).slice(0, plan.maxSources);
 }
 
-async function retrieveSources(question: string, plan: QueryPlan, signal?: AbortSignal) {
+async function loadSources(question: string, plan: QueryPlan, signal?: AbortSignal) {
   const providerErrors: string[] = [];
   try {
     const regional = await searchRegionalWeb(question, plan, signal);
@@ -254,6 +257,15 @@ async function retrieveSources(question: string, plan: QueryPlan, signal?: Abort
   const wikipediaSources = await searchWikipedia(question, plan, signal).catch(() => []);
   if (wikipediaSources.length === 0) providerErrors.push("no_sources");
   return { sources: wikipediaSources, providerErrors };
+}
+
+export async function retrieveSources(question: string, plan: QueryPlan, signal?: AbortSignal) {
+  const key = questionKey(question);
+  const hit = searchCache.get(key);
+  if (hit) return { sources: hit.sources, providerErrors: [...hit.providerErrors] };
+  const result = await loadSources(question, plan, signal);
+  if (result.sources.length > 0) searchCache.set(key, result);
+  return result;
 }
 
 function searchProviderFor(sources: NaatSource[]) {
@@ -292,6 +304,24 @@ export async function runNaatSearch(
   previousQuestion?: string,
 ): Promise<NaatAnswer> {
   const displayQuestion = question;
+  const cacheKey = questionKey(displayQuestion, previousQuestion);
+  const cached = answerCache.get(cacheKey);
+  if (cached) {
+    const latencyMs = 1;
+    logNaatTiming({
+      task: cached.plan.task,
+      cached: true,
+      ttftMs: 0,
+      searchMs: 0,
+      synthesisMs: 0,
+      totalMs: latencyMs,
+    });
+    return {
+      ...cached,
+      id: crypto.randomUUID(),
+      metadata: { ...cached.metadata, cached: true, latencyMs, ttftMs: 0 },
+    };
+  }
   if (previousQuestion)
     question = `Pregunta anterior, como contexto: ${previousQuestion}\nPregunta de seguimiento: ${question}`;
   try {
@@ -301,7 +331,16 @@ export async function runNaatSearch(
       "search",
     );
     const okDrafts = drafts.filter((draft) => draft.status === "ok");
-    return {
+    const latencyMs = Date.now() - startedAt;
+    logNaatTiming({
+      task: plan.task,
+      cached: false,
+      ttftMs: latencyMs,
+      searchMs: latencyMs,
+      synthesisMs: generated.latencyMs,
+      totalMs: latencyMs,
+    });
+    const answer: NaatAnswer = {
       id: crypto.randomUUID(),
       question: displayQuestion,
       language: plan.language,
@@ -321,12 +360,16 @@ export async function runNaatSearch(
       },
       metadata: {
         demoMode: false,
-        latencyMs: Date.now() - startedAt,
+        latencyMs,
         estimatedCostUsd: 0,
         createdAt: new Date().toISOString(),
         providerErrors,
+        ttftMs: latencyMs,
+        cached: false,
       },
     };
+    answerCache.set(cacheKey, answer);
+    return answer;
   } catch (error) {
     if (error instanceof NaatProviderError) throw error;
     console.error("naat_ai_answer_failed", error instanceof Error ? error.name : "unknown_error");

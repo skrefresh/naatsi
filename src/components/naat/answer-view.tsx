@@ -70,7 +70,7 @@ export function AnswerView({ answer }: { answer: NaatAnswer }) {
           <div className="flex items-center gap-2"><AgreementBadge level={answer.agreementLevel} /><Button variant="ghost" size="icon" aria-label={locale === 'es' ? 'Copiar respuesta' : 'Copy answer'} title={locale === 'es' ? 'Copiar respuesta' : 'Copy answer'} onClick={copyAnswer}>{copied ? <Check /> : <Copy />}</Button></div>
         </div>
         <article className="mt-4 border-y border-border py-6 sm:py-8">
-          <h3 className="font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
+          <h3 className="gradient-lead font-display text-2xl font-medium leading-snug sm:text-3xl">
             {answer.headline}
           </h3>
           <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-foreground/90">

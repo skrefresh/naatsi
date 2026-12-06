@@ -1,6 +1,6 @@
 import type { NaatPerspective, NaatSource, QueryLanguage, QueryPlan } from "./types";
 import { NAAT_SYSTEM_PROMPT, PERSPECTIVE_TIMEOUT_MS } from "./answer-policy";
-import { candidatesFor, completeWithProvider } from "./providers.server";
+import { candidatesFor, completeWithProvider, streamWithProvider } from "./providers.server";
 
 // Independent drafts for the cross-check. Each provider answers from the same
 // sources. The synthesizer is not one of them. A failure is "unavailable" and
@@ -14,6 +14,7 @@ export async function collectPerspectives(
   sources: NaatSource[],
   signal?: AbortSignal,
   plan?: Pick<QueryPlan, "perspectiveCount" | "synthesisTier">,
+  onDelta?: (providerId: string, label: string, delta: string) => void,
 ): Promise<Draft[]> {
   const limit = plan?.perspectiveCount ?? 0;
   if (limit <= 0) return [];
@@ -49,10 +50,16 @@ Eres una de varias inteligencias que responden por separado, antes de una sínte
         differs: [] as string[],
       };
       try {
-        const result = await completeWithProvider(provider, messages, {
-          timeoutMs: PERSPECTIVE_TIMEOUT_MS,
-          ...(signal ? { signal } : {}),
-        });
+        const result = onDelta
+          ? await streamWithProvider(provider, messages, {
+              timeoutMs: PERSPECTIVE_TIMEOUT_MS,
+              ...(signal ? { signal } : {}),
+              onDelta: (delta) => onDelta(provider.id, provider.label, delta),
+            })
+          : await completeWithProvider(provider, messages, {
+              timeoutMs: PERSPECTIVE_TIMEOUT_MS,
+              ...(signal ? { signal } : {}),
+            });
         return {
           ...base,
           model: result.model,

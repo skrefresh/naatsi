@@ -26,7 +26,7 @@ export function ConversationChat({ id, initialMessages, initialQuestion = '' }: 
   useEffect(() => { if (started.current) return; started.current = true; if (initialQuestion.trim().length >= 3 && initialMessages.length === 0) void sendMessage({ text: initialQuestion }); }, [initialQuestion, initialMessages.length, sendMessage]);
   useEffect(() => { if (!busy) void queryClient.invalidateQueries({ queryKey: ['conversation', id] }); }, [busy, id, queryClient]);
   async function copy(message: ResearchMessage) { try { await navigator.clipboard.writeText(message.parts.filter(p => p.type === 'text').map(p => p.text).join('\n')); setCopied(message.id); window.setTimeout(() => setCopied(''), 1800); } catch { setCopied(''); } }
-  return <div className="mx-auto max-w-3xl px-5 sm:px-8">
+  return <div className="mesa-chat mx-auto max-w-3xl px-5 sm:px-8">
     <Conversation className="chat-transcript"><ConversationContent className="gap-10 px-0 py-8">
       {messages.length === 0 && <div className="py-20 text-center"><NaatLogo className="mx-auto" /><h1 className="mt-8 text-2xl font-medium">{es ? '¿Qué quieres explorar?' : 'What would you like to explore?'}</h1></div>}
       {messages.map(message => <Message key={message.id} from={message.role} className={message.role === 'assistant' ? 'max-w-full' : ''}><MessageContent className={message.role === 'assistant' ? 'w-full text-[15px] leading-7' : 'bg-secondary text-secondary-foreground text-[15px]'}>

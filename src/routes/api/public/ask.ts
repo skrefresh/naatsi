@@ -7,7 +7,7 @@ import { MAX_QUESTION_LENGTH } from "@/lib/naat/types";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Accept",
 };
 const input = z.object({
   question: z.string().trim().min(3).max(MAX_QUESTION_LENGTH),
@@ -24,7 +24,22 @@ export const Route = createFileRoute("/api/public/ask")({
         const parsed = input.safeParse(await request.json().catch(() => null));
         if (!parsed.success)
           return Response.json({ error: "invalid_question" }, { status: 400, headers: cors });
+        const wantsStream = (request.headers.get("accept") ?? "").includes("text/event-stream");
         try {
+          if (wantsStream) {
+            const { createAskStream } = await import("@/lib/naat/live-answer.server");
+            return new Response(
+              createAskStream(parsed.data.question, parsed.data.previousQuestion, request.signal),
+              {
+                headers: {
+                  ...cors,
+                  "Content-Type": "text/event-stream; charset=utf-8",
+                  "Cache-Control": "no-cache, no-transform",
+                  "X-Accel-Buffering": "no",
+                },
+              },
+            );
+          }
           const { runNaatSearch } = await import("@/lib/naat/pipeline.server");
           return Response.json(
             await runNaatSearch(parsed.data.question, parsed.data.previousQuestion),

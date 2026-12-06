@@ -79,6 +79,9 @@ export type NaatAnswer = {
     estimatedCostUsd: number;
     createdAt: string;
     providerErrors: string[];
+    ttftMs?: number;
+    searchMs?: number;
+    cached?: boolean;
   };
 };
 

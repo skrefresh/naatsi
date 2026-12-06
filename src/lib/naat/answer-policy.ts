@@ -18,7 +18,7 @@ export const PROVIDERS_BUSY_MESSAGE =
   "No se pudo generar la respuesta en este momento. Inténtalo de nuevo en unos segundos.";
 
 // Bound optional research, not final synthesis; a slow provider is unavailable.
-export const REGIONAL_SEARCH_TIMEOUT_MS = 12_000;
-export const FAST_SEARCH_TIMEOUT_MS = 7_000;
-export const FALLBACK_SEARCH_TIMEOUT_MS = 5_000;
-export const PERSPECTIVE_TIMEOUT_MS = 10_000;
+export const REGIONAL_SEARCH_TIMEOUT_MS = 8_000;
+export const FAST_SEARCH_TIMEOUT_MS = 3_200;
+export const FALLBACK_SEARCH_TIMEOUT_MS = 2_800;
+export const PERSPECTIVE_TIMEOUT_MS = 6_000;

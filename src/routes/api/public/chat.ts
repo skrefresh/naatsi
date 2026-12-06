@@ -7,7 +7,11 @@ import {
   NO_PROVIDERS_MESSAGE,
   PROVIDERS_BUSY_MESSAGE,
 } from "@/lib/naat/answer-policy";
-import { prepareNaatResearch } from "@/lib/naat/pipeline.server";
+import { collectPerspectives } from "@/lib/naat/perspectives.server";
+import { retrieveSources } from "@/lib/naat/pipeline.server";
+import { headstartMs } from "@/lib/naat/question-key";
+import { planQuery } from "@/lib/naat/router";
+import { logNaatTiming } from "@/lib/naat/timing";
 import type { ChatTurn } from "@/lib/naat/provider-catalog";
 import { NaatProviderError } from "@/lib/naat/provider-health";
 import { hasConfiguredProvider, streamWithFallback } from "@/lib/naat/providers.server";
@@ -113,45 +117,81 @@ export const Route = createFileRoute("/api/public/chat")({
             )
             .join("\n")
             .slice(-6000);
-          const research = await prepareNaatResearch(
-            previous
-              ? `Contexto de la conversación: ${previous}\nPregunta actual: ${question}`
-              : question,
-            request.signal,
-            "chat",
-            question,
+          const plan = planQuery(question, "chat");
+          const researchQuestion = previous
+            ? `Contexto de la conversación: ${previous}\nPregunta actual: ${question}`
+            : question;
+          const askedAt = Date.now();
+          const searchPromise = retrieveSources(researchQuestion, plan, request.signal).catch(
+            () => ({
+              sources: [],
+              providerErrors: ["search_fallback"],
+            }),
           );
-          const sourceContext = research.sources
+          const early = await Promise.race([
+            searchPromise,
+            new Promise<undefined>((resolve) =>
+              setTimeout(() => resolve(undefined), headstartMs(plan.task, plan.synthesisTier)),
+            ),
+          ]);
+          const initialSources = early?.sources ?? [];
+          const sourceContext = initialSources
             .map(
               (source, index) => `[${index + 1}] ${source.title}\n${source.url}\n${source.snippet}`,
             )
             .join("\n\n");
-          const drafts = research.drafts
-            .filter((draft) => draft.status === "ok")
-            .map((draft) => `${draft.providerLabel}: ${draft.text}`)
-            .join("\n\n");
-          const metadata = {
-            sources: research.sources,
-            perspectives: research.drafts.map(({ text: _text, ...perspective }) => perspective),
-          };
-          const system = `${NAAT_SYSTEM_PROMPT}\nEres NAAT en una conversación. Sintetiza las perspectivas independientes con las fuentes: prefiere lo que la mayoría sostiene y las fuentes apoyan, y señala desacuerdos o huecos. El consenso no es una prueba. No inventes URLs, hechos ni citas. Da una respuesta directa, en 1 a 3 párrafos breves. Usa markdown y citas [1]. Si no hay fuentes, di que la respuesta no está verificada. No menciones un juez ni Lovable.\nFuentes recuperadas:\n${sourceContext || "Ninguna disponible."}\nPerspectivas independientes:\n${drafts || "Ninguna disponible."}`;
+          const system = `${NAAT_SYSTEM_PROMPT}\nEres NAAT en una conversación. Da una respuesta directa, en 1 a 3 párrafos breves. Usa markdown y citas [1] solo si hay fuentes. Si no hay fuentes, di que la respuesta no está verificada. No menciones un juez ni Lovable.\nFuentes recuperadas:\n${sourceContext || "Ninguna disponible todavía."}`;
           const stream = createUIMessageStream<ResearchMessage>({
             originalMessages: messages as ResearchMessage[],
             execute: async ({ writer }) => {
-              writer.write({ type: "start", messageMetadata: metadata });
+              let ttftMs = 0;
+              const draftsPromise =
+                plan.perspectiveCount > 0
+                  ? collectPerspectives(
+                      researchQuestion,
+                      plan.language,
+                      initialSources,
+                      request.signal,
+                      plan,
+                    )
+                  : Promise.resolve([]);
+              writer.write({
+                type: "start",
+                messageMetadata: { sources: initialSources, perspectives: [] },
+              });
               writer.write({ type: "start-step" });
               writer.write({ type: "text-start", id: "answer" });
               await streamWithFallback({
-                tier: research.plan.synthesisTier,
+                tier: plan.synthesisTier,
                 signal: request.signal,
-                maxTokens: research.plan.synthesisTier === "fast" ? 1000 : 1600,
+                maxTokens: plan.synthesisTier === "fast" ? 900 : 1400,
                 messages: [{ role: "system", content: system }, ...conversationTurns(messages)],
-                onDelta: (delta) => writer.write({ type: "text-delta", id: "answer", delta }),
+                onDelta: (delta) => {
+                  if (!ttftMs) ttftMs = Date.now() - askedAt;
+                  writer.write({ type: "text-delta", id: "answer", delta });
+                },
               });
+              const [sourcesResult, drafts] = await Promise.all([
+                searchPromise.catch(() => ({ sources: initialSources, providerErrors: [] })),
+                draftsPromise.catch(() => []),
+              ]);
+              const metadata = {
+                sources: sourcesResult.sources.length ? sourcesResult.sources : initialSources,
+                perspectives: drafts.map(({ text: _text, ...perspective }) => perspective),
+              };
+              writer.write({ type: "message-metadata", messageMetadata: metadata });
               writer.write({ type: "text-end", id: "answer" });
               writer.write({ type: "finish-step" });
               writer.write({ type: "finish", finishReason: "stop", messageMetadata: metadata });
               writer.setOutcome({ status: "completed" });
+              logNaatTiming({
+                task: "chat",
+                cached: false,
+                ttftMs,
+                searchMs: 0,
+                synthesisMs: Date.now() - askedAt,
+                totalMs: Date.now() - askedAt,
+              });
             },
             onError: () => PROVIDERS_BUSY_MESSAGE,
             onEnd: async ({ responseMessage, isAborted }) => {

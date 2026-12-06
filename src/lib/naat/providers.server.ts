@@ -362,6 +362,54 @@ export async function streamWithFallback(options: {
   throw new NaatProviderError("all_failed", PROVIDERS_BUSY_MESSAGE);
 }
 
+/** Stream one draft provider. Used in parallel with synthesis so the first token is not blocked. */
+export async function streamWithProvider(
+  spec: ProviderSpec,
+  messages: ChatTurn[],
+  options: {
+    timeoutMs: number;
+    signal?: AbortSignal;
+    env?: NodeJS.ProcessEnv;
+    onDelta: (delta: string) => void;
+  },
+) {
+  const env = options.env ?? process.env;
+  const model = spec.models.fast[0];
+  if (!model) throw new ProviderHttpError(404);
+  let text = "";
+  try {
+    const response = await postProvider(
+      spec,
+      model,
+      messages,
+      true,
+      500,
+      options.timeoutMs,
+      options.signal,
+      env,
+    );
+    await readSseDeltas(
+      response,
+      (delta) => {
+        text += delta;
+        options.onDelta(delta);
+      },
+      options.signal,
+    );
+    if (!text.trim()) throw new ProviderHttpError(502);
+    markSuccess(spec.id);
+    return { text: text.trim(), model: model.id };
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    if (text.trim()) {
+      noteFailure(spec.id, normalizeProviderError(error));
+      return { text: text.trim(), model: model.id };
+    }
+    noteFailure(spec.id, error);
+    throw error;
+  }
+}
+
 /** One provider, used for an independent draft. Failures cool that provider down. */
 export async function completeWithProvider(
   spec: ProviderSpec,

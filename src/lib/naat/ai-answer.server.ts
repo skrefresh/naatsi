@@ -1,9 +1,6 @@
-import { createOpenAI } from "@ai-sdk/openai";
-import { streamText } from "ai";
-import type { AgreementLevel, NaatSource, QueryLanguage } from "./types";
-import { ANSWER_LANGUAGE, SPANISH_ANSWER_INSTRUCTION } from './answer-policy';
-
-export const SYNTHESIS_MODEL = "gpt-5.2";
+import type { AgreementLevel, NaatSource, QueryLanguage, SynthesisTier } from "./types";
+import { ANSWER_LANGUAGE, NAAT_SYSTEM_PROMPT } from "./answer-policy";
+import { completeWithFallback } from "./providers.server";
 
 export type GeneratedAnswer = {
   headline: string;
@@ -25,34 +22,61 @@ function readField(text: string, label: string) {
 
 function readList(text: string, label: string) {
   const match = text.match(new RegExp(`<${label}>([\\s\\S]*?)<\\/${label}>`, "i"));
-  return (match?.[1] ?? "")
-    .split("\n")
-    .map(cleanLine)
-    .filter(Boolean)
-    .slice(0, 4);
+  return (match?.[1] ?? "").split("\n").map(cleanLine).filter(Boolean).slice(0, 4);
 }
 
-function parseAnswer(text: string, language: QueryLanguage): GeneratedAnswer {
-  const headline = readField(text, "HEADLINE");
-  const paragraphs = readList(text, "PARAGRAPHS");
-  const keyPoints = readList(text, "KEY_POINTS");
-  const highlight = readField(text, "HIGHLIGHT");
-  const level = readField(text, "AGREEMENT").toLowerCase();
+function plainLines(text: string) {
+  return text
+    .replace(/```[a-z]*\n?/gi, "")
+    .replace(/```/g, "")
+    .replace(/^HEADLINE:.*$/gim, "")
+    .replace(/<\/?(?:PARAGRAPHS|KEY_POINTS)>/gi, "")
+    .replace(/^(?:AGREEMENT|HIGHLIGHT):.*$/gim, "")
+    .split("\n")
+    .map(cleanLine)
+    .filter((line) => line.length > 0);
+}
 
-  if (!headline || paragraphs.length === 0 || keyPoints.length === 0) {
-    throw new Error("ai_invalid_answer");
+export function parseAnswer(text: string, language: QueryLanguage): GeneratedAnswer {
+  const cleaned = text
+    .replace(/```[a-z]*\n?/gi, "")
+    .replace(/```/g, "")
+    .trim();
+  const headline = readField(cleaned, "HEADLINE");
+  const paragraphs = readList(cleaned, "PARAGRAPHS");
+  const keyPoints = readList(cleaned, "KEY_POINTS");
+  const highlight = readField(cleaned, "HIGHLIGHT");
+  const level = readField(cleaned, "AGREEMENT").toLowerCase();
+  const agreementLevel: AgreementLevel =
+    level === "high" || level === "divergent" ? level : "partial";
+  const summary =
+    language === "es"
+      ? "NAAT sintetizó la evidencia disponible y vinculó la respuesta a las fuentes mostradas."
+      : "NAAT synthesized the available evidence and grounded the answer in the sources shown.";
+
+  if (headline && paragraphs.length > 0 && keyPoints.length > 0) {
+    return {
+      headline,
+      paragraphs,
+      keyPoints,
+      ...(highlight ? { highlight } : {}),
+      agreementLevel,
+      summary,
+    };
   }
 
+  const usable = plainLines(cleaned);
+  const first = usable[0];
+  if (!first) throw new Error("ai_invalid_answer");
+  const body = usable.filter((line) => line.length > 40);
+  const sentences = body.length > 0 ? body : usable;
   return {
-    headline,
-    paragraphs,
-    keyPoints,
+    headline: (headline || first).slice(0, 220),
+    paragraphs: (paragraphs.length > 0 ? paragraphs : sentences.slice(0, 2)).slice(0, 3),
+    keyPoints: (keyPoints.length > 0 ? keyPoints : sentences.slice(0, 3)).slice(0, 4),
     ...(highlight ? { highlight } : {}),
-    agreementLevel: level === "high" || level === "divergent" ? level : "partial",
-    summary:
-      language === "es"
-        ? "NAAT sintetizó la evidencia recuperada y vinculó la respuesta a las fuentes mostradas."
-        : "NAAT synthesized the retrieved evidence and grounded the answer in the sources shown.",
+    agreementLevel,
+    summary,
   };
 }
 
@@ -70,39 +94,32 @@ export async function generateGroundedAnswer(
   language: QueryLanguage,
   sources: NaatSource[],
   drafts: Array<{ label: string; text: string }> = [],
-): Promise<{ answer: GeneratedAnswer; latencyMs: number; model: string }> {
-  const apiKey = process.env["OPENAI_API_KEY"];
-  if (!apiKey) throw new Error("ai_not_configured");
-
+  options: { tier?: SynthesisTier; signal?: AbortSignal } = {},
+): Promise<{ answer: GeneratedAnswer; latencyMs: number; model: string; providerId: string }> {
   const startedAt = Date.now();
-  const openai = createOpenAI({
-    apiKey,
-  });
-
-  const outputLanguage = "Spanish";
+  const tier = options.tier ?? "strong";
   const draftContext = drafts.length
-    ? `\n\nIndependent drafts from other AI models (cross-check them against the sources; act as a democratic consensus: give most weight to claims that the majority of models agree on and the sources support, mention clear disagreements, and set AGREEMENT by how many models agree):\n${drafts.map((d) => `--- ${d.label} ---\n${d.text}`).join("\n\n")}`
+    ? `\n\nBorradores independientes de otros modelos (contrástalos con las fuentes; da más peso a lo que la mayoría sostiene y las fuentes apoyan, menciona los desacuerdos claros y fija AGREEMENT según cuántos coinciden):\n${drafts.map((draft) => `--- ${draft.label} ---\n${draft.text}`).join("\n\n")}`
     : "";
-  const result = streamText({
-    model: openai.responses(SYNTHESIS_MODEL),
-    maxRetries: 0,
-    system: SPANISH_ANSWER_INSTRUCTION + '\n' +
-      "You are Naat, a careful research assistant and final judge of a consensus of several AI models. Your audience is in Mexico first and Latin America second: prefer Mexican sources, data and context, then Latin American ones, and do not simply translate a US or European answer. Answer from the supplied excerpts when any are given. Never invent facts, sources, URLs, dates, or quotations. If evidence is incomplete or conflicting, say so plainly. Keep the answer concise and decision-useful. Source links are rendered separately, so refer to evidence with bracket citations like [1] and [2]. Follow the requested tagged format exactly and do not add markdown fences.",
-    prompt: `Answer this visitor question in ${outputLanguage}:\n${question}\n\n${sources.length ? `Available sources:\n${sourceContext(sources)}` : "No sources were found. Rely on the drafts and your own knowledge, use no bracket citations, state plainly that the answer is unverified, and say if the subject is unknown or ambiguous."}${draftContext}\n\nReturn exactly:\nHEADLINE: one direct sentence\n<PARAGRAPHS>\n- 1 to 2 short paragraphs, each with bracket citations\n</PARAGRAPHS>\n<KEY_POINTS>\n- 2 to 4 concise evidence points, each with citations\n</KEY_POINTS>\nHIGHLIGHT: one short caveat or confidence note\nAGREEMENT: high, partial, or divergent`,
-    providerOptions: {
-      openai: {
-        reasoningEffort: "low",
-        reasoningSummary: "auto",
-        store: false,
-        include: ["reasoning.encrypted_content"],
-      },
+  const prompt = `Responde esta pregunta en español:\n${question}\n\n${sources.length ? `Fuentes disponibles:\n${sourceContext(sources)}` : "No hay fuentes. Apóyate en los borradores y en tu conocimiento, no uses citas entre corchetes, di con claridad que la respuesta no está verificada y señala si el tema es desconocido o ambiguo."}${draftContext}\n\nDevuelve exactamente este formato, sin bloques de código:\nHEADLINE: una frase directa\n<PARAGRAPHS>\n- 1 o 2 párrafos breves, con citas [1] si hay fuentes\n</PARAGRAPHS>\n<KEY_POINTS>\n- 2 a 4 puntos concretos, con citas si hay fuentes\n</KEY_POINTS>\nHIGHLIGHT: una advertencia breve o una nota de confianza\nAGREEMENT: high, partial o divergent`;
+
+  const generated = await completeWithFallback({
+    tier,
+    ...(options.signal ? { signal: options.signal } : {}),
+    maxTokens: tier === "fast" ? 1000 : 1600,
+    messages: [
+      { role: "system", content: NAAT_SYSTEM_PROMPT },
+      { role: "user", content: prompt },
+    ],
+    accept: (text) => {
+      parseAnswer(text, ANSWER_LANGUAGE);
     },
   });
 
-  const text = await result.text;
   return {
-    answer: parseAnswer(text, ANSWER_LANGUAGE),
+    answer: parseAnswer(generated.text, ANSWER_LANGUAGE),
     latencyMs: Date.now() - startedAt,
-    model: SYNTHESIS_MODEL,
+    model: generated.model,
+    providerId: generated.providerId,
   };
 }

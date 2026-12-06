@@ -12,9 +12,9 @@
 - Homepage provider branding uses local `simple-icons` SVG paths; this keeps logos crisp without runtime image requests.
 - The shared shell owns the default light theme and consistent navigation, while content, results and account surfaces use semantic global tokens; this keeps the complete journey visually cohesive.
 - Dark-surface branding uses one shared uploaded asset through the logo components; this prevents inconsistent header, footer and hero treatments.
-- Visitor answers use a public server function backed by server-only direct OpenAI synthesis and source-retrieval modules; this protects credentials while keeping the question form account-free.
-- Answers cross-check independent external-provider drafts before direct OpenAI synthesis; final synthesis is not included as an independent perspective, avoiding duplicate votes and visible judge roles.
-- Shared answer-policy rules drive initial interface language and all generation paths; optional research fetches use cancellable per-provider deadlines and concurrent ordered fallbacks so a stalled provider cannot hold the answer indefinitely.
+- Visitor answers use a public server function backed by a server-only provider layer and source-retrieval modules; any configured model can synthesize, so no single vendor is required, and credentials stay off the client.
+- Answers cross-check independent drafts from other configured providers before synthesis. The provider that writes the final answer is not included as an independent perspective, avoiding duplicate votes and visible judge roles.
+- Shared answer-policy rules drive initial interface language and all generation paths; optional research fetches and model calls use cancellable per-provider deadlines, in-memory cooldowns and ordered fallbacks so a stalled or rate-limited provider cannot hold the answer or surface a vendor error.
 - Private account conversations use owner-scoped conversation/message tables and route-derived thread IDs under the authenticated layout; each thread restores independently across devices.
 - Conversation creation uses shared allowlisted error codes rather than raw service messages; deployment failures stay diagnosable without exposing credentials or private configuration.
 - Account chat uses AI SDK UI-message streaming, AI Elements message/composer primitives and server-side persistence in the stream completion callback; the public search compatibility endpoint remains unchanged.

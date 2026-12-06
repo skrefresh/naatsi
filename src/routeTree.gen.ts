@@ -14,6 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
+import { Route as ConfianzaRouteImport } from './routes/confianza'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as ModelosRouteImport } from './routes/modelos'
+import { Route as NovedadesRouteImport } from './routes/novedades'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PreguntasRouteImport } from './routes/preguntas'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -21,6 +27,7 @@ import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedConversacionesRouteImport } from './routes/_authenticated/conversaciones'
+import { Route as CIdRouteImport } from './routes/c_.$id'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin/analytics'
 import { Route as AuthenticatedConversacionesIdRouteImport } from './routes/_authenticated/conversaciones_.$id'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
@@ -48,6 +55,36 @@ const BuscarRoute = BuscarRouteImport.update({
 const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
   id: '/como-funciona',
   path: '/como-funciona',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfianzaRoute = ConfianzaRouteImport.update({
+  id: '/confianza',
+  path: '/confianza',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModelosRoute = ModelosRouteImport.update({
+  id: '/modelos',
+  path: '/modelos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NovedadesRoute = NovedadesRouteImport.update({
+  id: '/novedades',
+  path: '/novedades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreguntasRoute = PreguntasRouteImport.update({
+  id: '/preguntas',
+  path: '/preguntas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadRoute = PrivacidadRouteImport.update({
@@ -86,6 +123,11 @@ const AuthenticatedConversacionesRoute =
     path: '/conversaciones',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const CIdRoute = CIdRouteImport.update({
+  id: '/c_/$id',
+  path: '/c/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminAnalyticsRoute =
   AuthenticatedAdminAnalyticsRouteImport.update({
     id: '/admin/analytics',
@@ -114,6 +156,12 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/confianza': typeof ConfianzaRoute
+  '/contacto': typeof ContactoRoute
+  '/modelos': typeof ModelosRoute
+  '/novedades': typeof NovedadesRoute
+  '/onboarding': typeof OnboardingRoute
+  '/preguntas': typeof PreguntasRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -121,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/conversaciones': typeof AuthenticatedConversacionesRoute
+  '/c/$id': typeof CIdRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/conversaciones/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -131,6 +180,12 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/confianza': typeof ConfianzaRoute
+  '/contacto': typeof ContactoRoute
+  '/modelos': typeof ModelosRoute
+  '/novedades': typeof NovedadesRoute
+  '/onboarding': typeof OnboardingRoute
+  '/preguntas': typeof PreguntasRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -138,6 +193,7 @@ export interface FileRoutesByTo {
   '/terminos': typeof TerminosRoute
   '/account': typeof AuthenticatedAccountRoute
   '/conversaciones': typeof AuthenticatedConversacionesRoute
+  '/c/$id': typeof CIdRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/conversaciones/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -150,6 +206,12 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
   '/como-funciona': typeof ComoFuncionaRoute
+  '/confianza': typeof ConfianzaRoute
+  '/contacto': typeof ContactoRoute
+  '/modelos': typeof ModelosRoute
+  '/novedades': typeof NovedadesRoute
+  '/onboarding': typeof OnboardingRoute
+  '/preguntas': typeof PreguntasRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -157,6 +219,7 @@ export interface FileRoutesById {
   '/terminos': typeof TerminosRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/conversaciones': typeof AuthenticatedConversacionesRoute
+  '/c_/$id': typeof CIdRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/conversaciones_/$id': typeof AuthenticatedConversacionesIdRoute
   '/api/public/ask': typeof ApiPublicAskRoute
@@ -169,6 +232,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/buscar'
     | '/como-funciona'
+    | '/confianza'
+    | '/contacto'
+    | '/modelos'
+    | '/novedades'
+    | '/onboarding'
+    | '/preguntas'
     | '/privacidad'
     | '/reset-password'
     | '/sitemap.xml'
@@ -176,6 +245,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/account'
     | '/conversaciones'
+    | '/c/$id'
     | '/admin/analytics'
     | '/conversaciones/$id'
     | '/api/public/ask'
@@ -186,6 +256,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/buscar'
     | '/como-funciona'
+    | '/confianza'
+    | '/contacto'
+    | '/modelos'
+    | '/novedades'
+    | '/onboarding'
+    | '/preguntas'
     | '/privacidad'
     | '/reset-password'
     | '/sitemap.xml'
@@ -193,6 +269,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/account'
     | '/conversaciones'
+    | '/c/$id'
     | '/admin/analytics'
     | '/conversaciones/$id'
     | '/api/public/ask'
@@ -204,6 +281,12 @@ export interface FileRouteTypes {
     | '/auth'
     | '/buscar'
     | '/como-funciona'
+    | '/confianza'
+    | '/contacto'
+    | '/modelos'
+    | '/novedades'
+    | '/onboarding'
+    | '/preguntas'
     | '/privacidad'
     | '/reset-password'
     | '/sitemap.xml'
@@ -211,6 +294,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/_authenticated/account'
     | '/_authenticated/conversaciones'
+    | '/c_/$id'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/conversaciones_/$id'
     | '/api/public/ask'
@@ -223,11 +307,18 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BuscarRoute: typeof BuscarRoute
   ComoFuncionaRoute: typeof ComoFuncionaRoute
+  ConfianzaRoute: typeof ConfianzaRoute
+  ContactoRoute: typeof ContactoRoute
+  ModelosRoute: typeof ModelosRoute
+  NovedadesRoute: typeof NovedadesRoute
+  OnboardingRoute: typeof OnboardingRoute
+  PreguntasRoute: typeof PreguntasRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SobreRoute: typeof SobreRoute
   TerminosRoute: typeof TerminosRoute
+  CIdRoute: typeof CIdRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
   ApiPublicChatRoute: typeof ApiPublicChatRoute
 }
@@ -267,6 +358,48 @@ declare module '@tanstack/react-router' {
       path: '/como-funciona'
       fullPath: '/como-funciona'
       preLoaderRoute: typeof ComoFuncionaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confianza': {
+      id: '/confianza'
+      path: '/confianza'
+      fullPath: '/confianza'
+      preLoaderRoute: typeof ConfianzaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modelos': {
+      id: '/modelos'
+      path: '/modelos'
+      fullPath: '/modelos'
+      preLoaderRoute: typeof ModelosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/novedades': {
+      id: '/novedades'
+      path: '/novedades'
+      fullPath: '/novedades'
+      preLoaderRoute: typeof NovedadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preguntas': {
+      id: '/preguntas'
+      path: '/preguntas'
+      fullPath: '/preguntas'
+      preLoaderRoute: typeof PreguntasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidad': {
@@ -317,6 +450,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/conversaciones'
       preLoaderRoute: typeof AuthenticatedConversacionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/c_/$id': {
+      id: '/c_/$id'
+      path: '/c/$id'
+      fullPath: '/c/$id'
+      preLoaderRoute: typeof CIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/analytics': {
       id: '/_authenticated/admin/analytics'
@@ -372,11 +512,18 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BuscarRoute: BuscarRoute,
   ComoFuncionaRoute: ComoFuncionaRoute,
+  ConfianzaRoute: ConfianzaRoute,
+  ContactoRoute: ContactoRoute,
+  ModelosRoute: ModelosRoute,
+  NovedadesRoute: NovedadesRoute,
+  OnboardingRoute: OnboardingRoute,
+  PreguntasRoute: PreguntasRoute,
   PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SobreRoute: SobreRoute,
   TerminosRoute: TerminosRoute,
+  CIdRoute: CIdRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
   ApiPublicChatRoute: ApiPublicChatRoute,
 }

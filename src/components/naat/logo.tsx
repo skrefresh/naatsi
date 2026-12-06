@@ -1,15 +1,19 @@
-import logoAsset from "@/assets/naat-logo-horizontal.png.asset.json";
-import heroLogoAsset from "@/assets/naat-logo-hero.png.asset.json";
+import heroLogo from "@/assets/naat-logo-hero.png";
 import { cn } from "@/lib/utils";
+
+const frame = {
+  sm: "h-6 w-auto",
+  md: "h-8 w-auto",
+  lg: "h-10 w-auto",
+} as const;
 
 export function NaatMark({ className }: { className?: string }) {
   return (
-    <span className={cn("relative block aspect-square overflow-hidden", className)} aria-hidden="true">
-      <img
-        src={logoAsset.url}
-        alt=""
-        className="absolute inset-y-0 left-0 h-full max-w-none"
-      />
+    <span
+      className={cn("relative block aspect-square overflow-hidden", className)}
+      aria-hidden="true"
+    >
+      <img src={heroLogo} alt="" className="absolute inset-y-0 left-0 h-full w-auto max-w-none" />
     </span>
   );
 }
@@ -17,31 +21,41 @@ export function NaatMark({ className }: { className?: string }) {
 export function NaatLogo({
   className,
   size = "md",
+  plate = false,
 }: {
   className?: string;
   size?: "sm" | "md" | "lg";
+  /** White chip so the navy wordmark stays readable on a dark canvas. */
+  plate?: boolean;
 }) {
-  const dimensions = size === "lg" ? "w-44 h-auto" : size === "sm" ? "w-24 h-auto" : "w-32 h-auto";
-
-  return (
+  const image = (
     <img
-      src={logoAsset.url}
+      src={heroLogo}
       alt="Naat.si"
       width={543}
       height={139}
-      className={cn("block object-contain", dimensions, className)}
+      decoding="async"
+      className={cn("block object-contain object-left", frame[size], className)}
     />
+  );
+  if (!plate) return image;
+  return (
+    <span className="inline-flex items-center rounded-full bg-white px-3 py-1.5">{image}</span>
   );
 }
 
-export function NaatFullLockup({ className }: { className?: string }) {
+export function NaatFullLockup({
+  className,
+  plate = false,
+}: {
+  className?: string;
+  plate?: boolean;
+}) {
   return (
-    <img
-      src={heroLogoAsset.url}
-      alt="Naat.si"
-      width={543}
-      height={139}
-      className={cn("block h-auto w-full max-w-[18rem] object-contain sm:max-w-[24rem]", className)}
+    <NaatLogo
+      size="lg"
+      plate={plate}
+      className={cn("h-12 w-auto max-w-[16rem] sm:h-14", className)}
     />
   );
 }

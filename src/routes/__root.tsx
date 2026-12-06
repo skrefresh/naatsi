@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -118,19 +119,22 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const concept = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/concepto"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <AccountProvider>
-        <div className="site-shell flex min-h-screen flex-col">
-          <SiteHeader />
-          <main className="flex-1">
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </main>
-          <SiteFooter />
-        </div>
+          <div className="site-shell flex min-h-screen flex-col">
+            {!concept && <SiteHeader />}
+            <main className="flex-1">
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </main>
+            {!concept && <SiteFooter />}
+          </div>
         </AccountProvider>
       </I18nProvider>
     </QueryClientProvider>

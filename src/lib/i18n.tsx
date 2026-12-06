@@ -1,6 +1,14 @@
 import type React from "react";
-import { initialInterfaceLocale } from './naat/answer-policy';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { initialInterfaceLocale } from "./naat/answer-policy";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type Locale = "es" | "en";
 
@@ -16,26 +24,36 @@ const dictionary = {
       "Busca información, compara perspectivas de distintas IA y descubre respuestas respaldadas por fuentes.",
     "home.examples": "Prueba con una pregunta",
     "home.trust.sources": "Con fuentes citadas",
-    "home.trust.sources.body": "Siempre te mostramos las fuentes para que puedas explorarlas y verificarlas.",
+    "home.trust.sources.body":
+      "Siempre te mostramos las fuentes para que puedas explorarlas y verificarlas.",
     "home.trust.verified": "Respuestas respaldadas por fuentes",
-    "home.trust.verified.body": "Información clara, actualizada y contrastada para que puedas confiar.",
+    "home.trust.verified.body":
+      "Información clara, actualizada y contrastada para que puedas confiar.",
     "home.trust.multi": "Comparamos coincidencias y diferencias",
-    "home.trust.multi.body": "Combinamos múltiples inteligencias para darte una respuesta más completa.",
+    "home.trust.multi.body":
+      "Combinamos múltiples inteligencias para darte una respuesta más completa.",
     "home.trust.clear": "Búsqueda en español",
     "home.trust.clear.body": "Respuestas naturales, claras y útiles, pensadas en tu idioma.",
     "home.tech": "Con la tecnología de las principales IA",
     "home.platform": "Plataforma de Inteligencia Unificada",
     "home.more": "Y más...",
     "home.flow.title": "Todo lo que puedes hacer con Naat",
-    "home.flow.search": "Busca", "home.flow.search.body": "consulta múltiples inteligencias",
-    "home.flow.ask": "Pregunta", "home.flow.ask.body": "en tu idioma",
-    "home.flow.compare": "Compara", "home.flow.compare.body": "múltiples respuestas",
-    "home.flow.best": "Obtén", "home.flow.best.body": "una respuesta clara y fundamentada",
-    "home.flow.all": "Para todos", "home.flow.all.body": "Personas, empresas, estudiantes y gobiernos",
-    "home.flow.region": "Diseñado para México y Latinoamérica", "home.flow.region.body": "Fuentes de México y luego de Latinoamérica",
+    "home.flow.search": "Busca",
+    "home.flow.search.body": "consulta múltiples inteligencias",
+    "home.flow.ask": "Pregunta",
+    "home.flow.ask.body": "en tu idioma",
+    "home.flow.compare": "Compara",
+    "home.flow.compare.body": "múltiples respuestas",
+    "home.flow.best": "Obtén",
+    "home.flow.best.body": "una respuesta clara y fundamentada",
+    "home.flow.all": "Para todos",
+    "home.flow.all.body": "Personas, empresas, estudiantes y gobiernos",
+    "home.flow.region": "Diseñado para México y Latinoamérica",
+    "home.flow.region.body": "Fuentes de México y luego de Latinoamérica",
     "sub.badge": "Novedades de NAAT",
     "sub.title": "Lo que viene, en tu correo.",
-    "sub.body": "La búsqueda ya está disponible en beta. Suscríbete para recibir novedades sobre futuras funciones.",
+    "sub.body":
+      "La búsqueda ya está disponible en beta. Suscríbete para recibir novedades sobre futuras funciones.",
     "sub.placeholder": "tu@correo.com",
     "sub.button": "Suscribirme",
     "sub.ok": "¡Listo! Te avisaremos pronto.",
@@ -82,7 +100,8 @@ const dictionary = {
     "error.search.title": "NAAT no pudo completar esta búsqueda.",
     "error.search.body": "Inténtalo nuevamente en unos segundos.",
     "error.retry": "Intentar de nuevo",
-    "error.provider": "Una de las inteligencias no está disponible en este momento. NAAT continuará con las fuentes disponibles.",
+    "error.provider":
+      "Una de las inteligencias no está disponible en este momento. NAAT continuará con las fuentes disponibles.",
     "empty.sources": "No encontramos suficientes fuentes confiables para responder esta pregunta.",
     "empty.perspectives": "Ninguna inteligencia pudo aportar una perspectiva para esta pregunta.",
     "how.title": "Cómo funciona NAAT",
@@ -90,13 +109,17 @@ const dictionary = {
     "how.1.title": "Pregunta",
     "how.1.body": "Escribes tu pregunta en lenguaje natural, en español o inglés.",
     "how.2.title": "Busca",
-    "how.2.body": "NAAT busca información en la web con enfoque en México y Latinoamérica. La cobertura depende de las fuentes y servicios disponibles.",
+    "how.2.body":
+      "NAAT busca información en la web con enfoque en México y Latinoamérica. La cobertura depende de las fuentes y servicios disponibles.",
     "how.3.title": "Compara",
-    "how.3.body": "Los modelos disponibles analizan la pregunta y la evidencia de forma independiente. Algunos proveedores pueden no estar disponibles.",
+    "how.3.body":
+      "Los modelos disponibles analizan la pregunta y la evidencia de forma independiente. Algunos proveedores pueden no estar disponibles.",
     "how.4.title": "Contrasta",
-    "how.4.body": "NAAT sintetiza las perspectivas disponibles con OpenAI y contrasta coincidencias y diferencias con las fuentes. El consenso no garantiza la verdad.",
+    "how.4.body":
+      "NAAT sintetiza las perspectivas disponibles con el modelo que pueda responder y contrasta coincidencias y diferencias con las fuentes. El consenso no garantiza la verdad.",
     "how.5.title": "Responde",
-    "how.5.body": "Recibes una respuesta con enlaces a las fuentes encontradas. Si no hay fuentes, se indica que la respuesta no está verificada.",
+    "how.5.body":
+      "Recibes una respuesta con enlaces a las fuentes encontradas. Si no hay fuentes, se indica que la respuesta no está verificada.",
     "about.title": "Sobre NAAT",
     "about.headline": "Una nueva forma de buscar y entender información.",
     "about.mission.title": "Misión",
@@ -133,7 +156,8 @@ const dictionary = {
       "Search information, compare perspectives from different AIs, and discover answers backed by sources.",
     "home.examples": "Try a question",
     "home.trust.sources": "With cited sources",
-    "home.trust.sources.body": "We always show the sources so you can explore and verify them yourself.",
+    "home.trust.sources.body":
+      "We always show the sources so you can explore and verify them yourself.",
     "home.trust.verified": "Answers backed by sources",
     "home.trust.verified.body": "Clear, current, cross-checked information you can trust.",
     "home.trust.multi": "Comparing AI perspectives",
@@ -144,12 +168,18 @@ const dictionary = {
     "home.platform": "Unified Intelligence Platform",
     "home.more": "And more...",
     "home.flow.title": "Everything you can do with Naat",
-    "home.flow.search": "Search", "home.flow.search.body": "consult multiple intelligences",
-    "home.flow.ask": "Ask", "home.flow.ask.body": "in your language",
-    "home.flow.compare": "Compare", "home.flow.compare.body": "multiple answers",
-    "home.flow.best": "Get", "home.flow.best.body": "a clear and grounded answer",
-    "home.flow.all": "For everyone", "home.flow.all.body": "People, businesses, students and governments",
-    "home.flow.region": "Designed for Mexico and Latin America", "home.flow.region.body": "Sources from Mexico, then Latin America",
+    "home.flow.search": "Search",
+    "home.flow.search.body": "consult multiple intelligences",
+    "home.flow.ask": "Ask",
+    "home.flow.ask.body": "in your language",
+    "home.flow.compare": "Compare",
+    "home.flow.compare.body": "multiple answers",
+    "home.flow.best": "Get",
+    "home.flow.best.body": "a clear and grounded answer",
+    "home.flow.all": "For everyone",
+    "home.flow.all.body": "People, businesses, students and governments",
+    "home.flow.region": "Designed for Mexico and Latin America",
+    "home.flow.region.body": "Sources from Mexico, then Latin America",
     "sub.badge": "NAAT updates",
     "sub.title": "What's next, in your inbox.",
     "sub.body": "Search is available in beta. Subscribe for updates about future features.",
@@ -199,7 +229,8 @@ const dictionary = {
     "error.search.title": "NAAT couldn't complete this search.",
     "error.search.body": "Please try again in a few seconds.",
     "error.retry": "Try again",
-    "error.provider": "One of the intelligences is unavailable right now. NAAT will continue with the available sources.",
+    "error.provider":
+      "One of the intelligences is unavailable right now. NAAT will continue with the available sources.",
     "empty.sources": "We couldn't find enough reliable sources to answer this question.",
     "empty.perspectives": "No intelligence was able to contribute a perspective for this question.",
     "how.title": "How NAAT works",
@@ -207,13 +238,17 @@ const dictionary = {
     "how.1.title": "Ask",
     "how.1.body": "You write your question in natural language, in Spanish or English.",
     "how.2.title": "Search",
-    "how.2.body": "NAAT searches the web with a focus on Mexico and Latin America. Coverage depends on available sources and services.",
+    "how.2.body":
+      "NAAT searches the web with a focus on Mexico and Latin America. Coverage depends on available sources and services.",
     "how.3.title": "Compare",
-    "how.3.body": "Available models independently analyze the question and evidence. Some providers may be unavailable.",
+    "how.3.body":
+      "Available models independently analyze the question and evidence. Some providers may be unavailable.",
     "how.4.title": "Cross-check",
-    "how.4.body": "NAAT synthesizes available perspectives with OpenAI and compares agreement and differences against sources. Consensus does not guarantee truth.",
+    "how.4.body":
+      "NAAT synthesizes the available perspectives with whichever configured model can answer, and compares agreement and differences against the sources. Consensus does not guarantee truth.",
     "how.5.title": "Answer",
-    "how.5.body": "You receive an answer with links to retrieved sources. If no sources are found, the answer is marked unverified.",
+    "how.5.body":
+      "You receive an answer with links to retrieved sources. If no sources are found, the answer is marked unverified.",
     "about.title": "About NAAT",
     "about.headline": "A new way to search and understand information.",
     "about.mission.title": "Mission",
@@ -226,7 +261,8 @@ const dictionary = {
     "about.transparency.body":
       "We show the sources and each intelligence's perspective. We don't assign truth scores or invented percentages.",
     "about.sources.title": "Sources",
-    "about.sources.body": "When sources are found, the answer links to them for review. Without sources, the answer is marked unverified.",
+    "about.sources.body":
+      "When sources are found, the answer links to them for review. Without sources, the answer is marked unverified.",
     "about.perspectives.title": "Perspectives",
     "about.perspectives.body":
       "When the intelligences disagree, we say so clearly instead of hiding the difference.",

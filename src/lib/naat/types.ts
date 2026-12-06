@@ -19,12 +19,19 @@ export type QueryCategory =
 export type Freshness = "low" | "medium" | "high";
 export type Complexity = "simple" | "medium" | "complex";
 export type AgreementLevel = "high" | "partial" | "divergent";
+/** simple: one fast model. research: cross-check. chat: the saved conversation. */
+export type AnswerTask = "simple" | "research" | "chat";
+export type SynthesisTier = "fast" | "strong";
 
 export type QueryPlan = {
   language: QueryLanguage;
   category: QueryCategory;
   freshness: Freshness;
   complexity: Complexity;
+  task: AnswerTask;
+  synthesisTier: SynthesisTier;
+  /** Independent drafts to request before synthesis. The synthesizer is excluded. */
+  perspectiveCount: number;
   /** Provider ids the router decided to consult for this question. */
   aiProviders: string[];
   searchProvider: string;

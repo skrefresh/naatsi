@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { parseAnswer } from "../src/lib/naat/ai-answer.server";
 import { planQuery } from "../src/lib/naat/router";
-import { buildProviderRequest, PROVIDERS, providerById } from "../src/lib/naat/provider-catalog";
+import {
+  buildProviderRequest,
+  DEFAULT_GEMINI_GROUNDING_MODEL,
+  geminiGroundingModel,
+  PROVIDERS,
+  providerById,
+} from "../src/lib/naat/provider-catalog";
 import {
   cooldownRemaining,
   isCoolingDown,
@@ -10,6 +16,7 @@ import {
   resetProviderHealth,
 } from "../src/lib/naat/provider-health";
 import { completeWithFallback, streamWithFallback } from "../src/lib/naat/providers.server";
+import { retrieveSources } from "../src/lib/naat/pipeline.server";
 import { duckDuckGoSources, preferRegionalSources } from "../src/lib/naat/search-parse";
 
 const PROVIDER_KEYS = [
@@ -93,6 +100,12 @@ describe("provider catalog", () => {
     expect(providerById("groq").models.strong[0]?.id).toBe("openai/gpt-oss-120b");
     expect(providerById("gemini").models.fast[0]?.id).toBe("gemini-3.5-flash-lite");
     expect(providerById("gemini").models.strong[0]?.id).toBe("gemini-3.8-flash");
+    expect(providerById("gemini").models.strong[1]?.id).toBe("gemini-3.5-flash-lite");
+    expect(geminiGroundingModel({})).toBe("gemini-3.5-flash-lite");
+    expect(geminiGroundingModel({})).toBe(DEFAULT_GEMINI_GROUNDING_MODEL);
+    expect(geminiGroundingModel({ GEMINI_GROUNDING_MODEL: "gemini-3.8-flash" })).toBe(
+      "gemini-3.8-flash",
+    );
     expect(providerById("cerebras").models.fast[0]?.id).toBe("qwen-3.8-27b");
     expect(providerById("deepseek").models.fast[0]?.id).toBe("deepseek-flash");
     expect(providerById("openrouter").models.strong[0]?.id).toBe(
@@ -220,6 +233,76 @@ describe("provider fallback", () => {
     });
     expect(isCoolingDown("groq")).toBe(true);
     expect(isCoolingDown("gemini")).toBe(true);
+  });
+
+  test("a Gemini 503 cools that provider and the answer comes from Groq", async () => {
+    process.env["GEMINI_API_KEY"] = "gemini-test";
+    process.env["GROQ_API_KEY"] = "groq-test";
+    const urls: string[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      urls.push(url);
+      if (url.includes("generativelanguage.googleapis.com"))
+        return new Response("high demand", { status: 503 });
+      return Response.json({ choices: [{ message: { content: "Respuesta de Groq" } }] });
+    }) as typeof fetch;
+
+    const result = await completeWithFallback({
+      tier: "strong",
+      messages: [{ role: "user", content: "explica el SAT" }],
+    });
+    expect(result.providerId).toBe("groq");
+    expect(result.text).toBe("Respuesta de Groq");
+    expect(isCoolingDown("gemini")).toBe(true);
+    expect(isCoolingDown("groq")).toBe(false);
+    expect(urls.filter((url) => url.includes("generativelanguage.googleapis.com"))).toHaveLength(2);
+  });
+
+  test("a Gemini 404 falls through to OpenRouter instead of failing the answer", async () => {
+    process.env["GEMINI_API_KEY"] = "gemini-test";
+    process.env["OPENROUTER_API_KEY"] = "openrouter-test";
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      if (String(input).includes("generativelanguage.googleapis.com"))
+        return new Response("no longer available", { status: 404 });
+      return Response.json({ choices: [{ message: { content: "Respuesta libre" } }] });
+    }) as typeof fetch;
+
+    const result = await completeWithFallback({
+      tier: "fast",
+      messages: [{ role: "user", content: "hola" }],
+    });
+    expect(result.providerId).toBe("openrouter");
+    expect(result.text).toBe("Respuesta libre");
+    expect(isCoolingDown("gemini")).toBe(true);
+  });
+
+  test("a grounding 404 cools Gemini and the search continues with DuckDuckGo", async () => {
+    process.env["GEMINI_API_KEY"] = "gemini-test";
+    const urls: string[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      urls.push(url);
+      if (url.includes(":generateContent")) return new Response("retired", { status: 404 });
+      return new Response(
+        `<a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.gob.mx%2Fsat&amp;rut=1">SAT</a><a class="result__snippet" href="x">El SAT recauda impuestos.</a>`,
+        { status: 200 },
+      );
+    }) as typeof fetch;
+
+    const plan = planQuery("¿Qué es el SAT en México hoy?", "search");
+    const first = await retrieveSources("¿Qué es el SAT en México hoy?", plan);
+    expect(first.sources[0]?.domain).toBe("gob.mx");
+    expect(urls.some((url) => url.includes("models/gemini-3.5-flash-lite:generateContent"))).toBe(
+      true,
+    );
+    expect(isCoolingDown("gemini")).toBe(true);
+
+    urls.length = 0;
+    await retrieveSources(
+      "¿Dónde pago el ISR este mes?",
+      planQuery("¿Dónde pago el ISR este mes?", "search"),
+    );
+    expect(urls.some((url) => url.includes(":generateContent"))).toBe(false);
   });
 
   test("a streaming answer follows the next provider when the first one fails", async () => {

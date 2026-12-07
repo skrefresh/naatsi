@@ -274,7 +274,10 @@ async function attemptProvider(
       }
       const http = normalizeProviderError(error);
       const trySibling =
-        (http.status === 400 || http.status === 404 || http.status === 502) &&
+        (http.status === 400 ||
+          http.status === 404 ||
+          http.status === 502 ||
+          http.status === 503) &&
         index < models.length - 1;
       if (trySibling) continue;
       noteFailure(spec.id, http);

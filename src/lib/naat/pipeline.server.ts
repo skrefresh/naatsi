@@ -6,8 +6,13 @@ import {
   REGIONAL_SEARCH_TIMEOUT_MS,
 } from "./answer-policy";
 import { collectPerspectives } from "./perspectives.server";
-import { GEMINI_GROUNDING_MODEL } from "./provider-catalog";
-import { markFailure, NaatProviderError, ProviderHttpError } from "./provider-health";
+import { geminiGroundingModel } from "./provider-catalog";
+import {
+  isCoolingDown,
+  markFailure,
+  NaatProviderError,
+  ProviderHttpError,
+} from "./provider-health";
 import { hasConfiguredProvider } from "./providers.server";
 import { questionKey } from "./question-key";
 import { planQuery } from "./router";
@@ -163,12 +168,13 @@ async function searchRegionalWeb(
 ): Promise<NaatSource[]> {
   const key = process.env["GEMINI_API_KEY"];
   if (!key) throw new Error("gemini_not_configured");
+  if (isCoolingDown("gemini")) throw new Error("gemini_cooling");
   const instruction =
     "Busca en la web priorizando en este orden: 1) fuentes de México (sitios .mx, gobierno, universidades y medios mexicanos), 2) fuentes de Latinoamérica en español, 3) otras fuentes solo si faltan datos. Resume los hallazgos clave con datos concretos en 4 a 6 frases en español.";
   const timeout =
     plan.synthesisTier === "fast" ? FAST_SEARCH_TIMEOUT_MS : REGIONAL_SEARCH_TIMEOUT_MS;
   const res = await researchFetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_GROUNDING_MODEL}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${geminiGroundingModel()}:generateContent`,
     {
       method: "POST",
       headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
@@ -228,10 +234,17 @@ async function loadSources(question: string, plan: QueryPlan, signal?: AbortSign
     const regional = await searchRegionalWeb(question, plan, signal);
     if (regional.length > 0) return { sources: regional, providerErrors };
   } catch (error) {
-    if (!(error instanceof Error && error.message === "gemini_not_configured")) {
+    if (!(
+      error instanceof Error &&
+      (error.message === "gemini_not_configured" || error.message === "gemini_cooling")
+    )) {
       if (
         error instanceof ProviderHttpError &&
-        (error.status === 429 || error.status === 401 || error.status === 403)
+        (error.status === 429 ||
+          error.status === 401 ||
+          error.status === 403 ||
+          error.status === 404 ||
+          error.status === 503)
       ) {
         markFailure("gemini", error.status, Date.now(), error.retryAfterMs);
       }

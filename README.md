@@ -33,7 +33,7 @@ Free tiers (model ids checked 6 Dec 2026; limits change):
 
 | Key                  | Where to get it                                        | What Naat calls                                                                                                                                                     |
 | -------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY`     | [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-3.5-flash-lite` for fast answers, `gemini-3.8-flash` for harder ones. Web grounding uses `gemini-2.5-flash-lite` when that model is still on the free tier. |
+| `GEMINI_API_KEY`     | [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-3.5-flash-lite` for fast answers, then `gemini-3.8-flash` for harder ones. Web grounding uses `gemini-3.5-flash-lite` (`GEMINI_GROUNDING_MODEL` overrides it). A 404 or 503 cools Gemini and the answer continues with the next provider. |
 | `GROQ_API_KEY`       | [Groq console](https://console.groq.com/keys)          | `openai/gpt-oss-20b` (fast) and `openai/gpt-oss-120b`.                                                                                                              |
 | `OPENROUTER_API_KEY` | [OpenRouter keys](https://openrouter.ai/keys)          | `:free` models, then the `openrouter/free` router. About 20 requests/minute and 50/day until the account has purchased credits.                                     |
 

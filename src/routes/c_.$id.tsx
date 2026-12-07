@@ -1,7 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { AnswerFollowup, AnswerShimmer } from "@/components/naat/answer-column";
 import { AnswerView } from "@/components/naat/answer-view";
+import { SearchBox } from "@/components/naat/search-box";
 import { readShare } from "@/lib/naat/share.functions";
 import { pageHead } from "@/lib/page-head";
 import { useI18n } from "@/lib/i18n";
@@ -17,28 +20,77 @@ function SharedAnswer() {
   const { id } = Route.useParams();
   const { locale } = useI18n();
   const es = locale === "es";
+  const navigate = useNavigate();
   const read = useServerFn(readShare);
+  const [followup, setFollowup] = useState("");
+  const [note, setNote] = useState("");
   const query = useQuery({ queryKey: ["share", id], queryFn: () => read({ data: { id } }) });
-  if (query.isPending)
-    return <p className="naat-doc">{es ? "Abriendo la respuesta…" : "Opening the answer…"}</p>;
+
+  if (query.isPending) {
+    return (
+      <div className="answer-page">
+        <AnswerShimmer label={es ? "Abriendo la respuesta" : "Opening the answer"} />
+      </div>
+    );
+  }
   if (!query.data) {
     return (
-      <main className="naat-doc">
-        <h1>{es ? "Este enlace ya no está." : "This link is gone."}</h1>
-        <p>
+      <main className="answer-page">
+        <h1 className="answer-question font-display">
+          {es ? "Este enlace ya no está." : "This link is gone."}
+        </h1>
+        <p className="answer-prose">
           {es
             ? "La respuesta compartida expiró o nunca existió."
             : "The shared answer expired or never existed."}
         </p>
-        <Link to="/">{es ? "Hacer una pregunta" : "Ask a question"}</Link>
       </main>
     );
   }
+  const answer = query.data;
+  const prose = [answer.headline, ...answer.paragraphs].filter(Boolean).join("\n\n");
   return (
-    <main className="naat-doc">
-      <p className="naat-kicker">{es ? "Solo lectura" : "Read only"}</p>
-      <h1>{query.data.question}</h1>
-      <AnswerView answer={query.data} />
-    </main>
+    <div className="answer-page">
+      <AnswerView
+        answer={answer}
+        note={note}
+        actions={
+          <div className="naat-actions">
+            <button
+              type="button"
+              onClick={() =>
+                void navigator.clipboard.writeText(prose).then(
+                  () => setNote(es ? "Copiado." : "Copied."),
+                  () => setNote(es ? "No se pudo copiar." : "Could not copy."),
+                )
+              }
+            >
+              {es ? "Copiar" : "Copy"}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                void navigator.clipboard.writeText(window.location.href).then(
+                  () => setNote(window.location.href),
+                  () => setNote(es ? "No se pudo compartir." : "Could not share."),
+                )
+              }
+            >
+              {es ? "Compartir" : "Share"}
+            </button>
+          </div>
+        }
+      />
+      <AnswerFollowup>
+        <SearchBox
+          value={followup}
+          onChange={setFollowup}
+          onSubmit={(question) => {
+            void navigate({ to: "/buscar", search: { q: question, context: answer.question } });
+          }}
+          size="sm"
+        />
+      </AnswerFollowup>
+    </div>
   );
 }

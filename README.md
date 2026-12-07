@@ -50,3 +50,9 @@ Optional keys that are not a standing free tier:
 GitHub Models was retired on 30 Jul 2026, so there is no GitHub key.
 
 Simple questions use the fastest healthy model. Research questions ask several providers in parallel, then one other model writes the final answer. A provider that returns 429 or a run of errors is skipped for a short cooldown. If no key is set, the API responds in Spanish and does not mention a vendor.
+
+## Hostinger
+
+`npm run build` produces the Node server. On the host, run `node start.mjs` (or the patched `.output/server/index.mjs`). Apply database changes in Supabase before relying on them: the Node process does not run migrations.
+
+Shared answers live in `public.shared_answers` (`drizzle/migrations/0004_shared_answers.sql`). In the Supabase SQL editor, run that file once. Anyone can read a row by its slug. Inserts happen only from the server, with the service role. If `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY` is missing, or the table is not there yet, Naat still creates the link in process memory. Those links last until the process restarts.

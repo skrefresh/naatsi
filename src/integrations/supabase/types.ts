@@ -73,6 +73,36 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_answers: {
+        Row: {
+          answer_markdown: string
+          created_at: string
+          id: string
+          perspectives: Json
+          question: string
+          sources: Json
+          user_id: string | null
+        }
+        Insert: {
+          answer_markdown: string
+          created_at?: string
+          id: string
+          perspectives?: Json
+          question: string
+          sources?: Json
+          user_id?: string | null
+        }
+        Update: {
+          answer_markdown?: string
+          created_at?: string
+          id?: string
+          perspectives?: Json
+          question?: string
+          sources?: Json
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string

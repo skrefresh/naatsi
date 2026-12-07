@@ -37,9 +37,15 @@ export type ProviderSpec = {
   headers?: Record<string, string>;
 };
 
-// Google Search grounding on the free tier is still documented for this model
-// (about 500 grounded prompts/day). Newer Gemini 3 models bill grounding.
-export const GEMINI_GROUNDING_MODEL = "gemini-2.5-flash-lite";
+// gemini-2.5-flash and gemini-2.5-flash-lite return 404 for new API keys
+// ("no longer available to new users"). Grounding uses the same lite model
+// that answers fast questions. A failure falls back to Brave, DuckDuckGo, then Wikipedia.
+export const DEFAULT_GEMINI_GROUNDING_MODEL = "gemini-3.5-flash-lite";
+
+export function geminiGroundingModel(env: NodeJS.ProcessEnv = process.env) {
+  const configured = env["GEMINI_GROUNDING_MODEL"]?.trim();
+  return configured || DEFAULT_GEMINI_GROUNDING_MODEL;
+}
 
 const OPENROUTER_HEADERS = {
   "HTTP-Referer": "https://naat.si",
@@ -68,7 +74,10 @@ export const PROVIDERS: readonly ProviderSpec[] = [
     baseURL: "https://generativelanguage.googleapis.com/v1beta/openai",
     models: {
       fast: [{ id: "gemini-3.5-flash-lite", wire: "chat" }],
-      strong: [{ id: "gemini-3.8-flash", wire: "chat" }],
+      strong: [
+        { id: "gemini-3.8-flash", wire: "chat" },
+        { id: "gemini-3.5-flash-lite", wire: "chat" },
+      ],
     },
     fastRank: 2,
     strongRank: 0,

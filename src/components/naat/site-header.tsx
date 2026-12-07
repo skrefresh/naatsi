@@ -1,120 +1,220 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X, ShieldCheck, UserRound, MessageSquare } from "lucide-react";
-import { useState } from "react";
-import { NaatLogo } from "./logo";
-import { LocaleSwitch } from "./locale-switch";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { ArrowUpRight, History, Menu, Search, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { NaatMark } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
-import { Button } from "@/components/ui/button";
-import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { useAccount } from "./account-provider";
+import { useI18n } from "@/lib/i18n";
+import { THEME_STORAGE_KEY, type ThemeName } from "@/lib/theme";
 
-const linkClass =
-  "nav-link relative py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
+const pages = [
+  { href: "/como-funciona", es: "Cómo funciona", en: "How it works" },
+  { href: "/modelos", es: "Modelos", en: "Models" },
+  { href: "/confianza", es: "Fuentes y confianza", en: "Sources and trust" },
+  { href: "/sobre", es: "Misión", en: "Mission" },
+  { href: "/preguntas", es: "Preguntas", en: "Questions" },
+  { href: "/novedades", es: "Novedades", en: "Changelog" },
+  { href: "/contacto", es: "Contacto", en: "Contact" },
+  { href: "/privacidad", es: "Privacidad", en: "Privacy" },
+  { href: "/terminos", es: "Términos", en: "Terms" },
+] as const;
+
+const prompts = [
+  "¿Cuál es el salario mínimo en México?",
+  "¿Qué es el SAT?",
+  "¿Cómo funciona la energía solar?",
+  "¿Qué derechos tengo como trabajador?",
+];
 
 export function SiteHeader() {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  const { locale, setLocale } = useI18n();
+  const es = locale === "es";
   const account = useAccount();
-  const accountLink = (
-    <Button variant="outline" size="sm" asChild className="max-w-48">
-      <Link to={account.user ? "/account" : "/auth"}>
-        <UserRound className="h-4 w-4 shrink-0" />
-        <span className="truncate">
-          {account.user
-            ? account.displayName || (t("nav.signin") === "Sign in" ? "Account" : "Mi cuenta")
-            : t("nav.signin")}
-        </span>
-        <ArrowUpRight className="h-3 w-3 shrink-0" />
-      </Link>
-    </Button>
-  );
+  const navigate = useNavigate();
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [query, setQuery] = useState("");
 
-  const nav = (
-    <>
-      <Link
-        to="/"
-        className={linkClass}
-        activeProps={{ className: cn(linkClass, "text-foreground") }}
-      >
-        {t("nav.search")}
-      </Link>
-      <Link
-        to="/como-funciona"
-        className={linkClass}
-        activeProps={{ className: cn(linkClass, "text-foreground") }}
-      >
-        {t("nav.how")}
-      </Link>
-      <Link
-        to="/sobre"
-        className={linkClass}
-        activeProps={{ className: cn(linkClass, "text-foreground") }}
-      >
-        {t("nav.about")}
-      </Link>
-      {account.user && (
-        <Link to="/conversaciones" className={linkClass}>
-          <span className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4" />
-            {t("nav.signin") === "Sign in" ? "Conversations" : "Conversaciones"}
-          </span>
-        </Link>
-      )}
-    </>
-  );
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen(true);
+      } else if (event.key === "Escape") {
+        setOpen(false);
+        setMenu(false);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return {
+      links: pages.filter(
+        (page) =>
+          !needle ||
+          page.es.toLowerCase().includes(needle) ||
+          page.en.toLowerCase().includes(needle),
+      ),
+      ideas: prompts.filter((prompt) => !needle || prompt.toLowerCase().includes(needle)),
+    };
+  }, [query]);
+
+  function ask(value: string) {
+    const question = value.trim();
+    if (question.length < 3) return;
+    setOpen(false);
+    setQuery("");
+    const go = () => navigate({ to: "/buscar", search: { q: question, context: "" } });
+    if (
+      typeof document.startViewTransition === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      document.startViewTransition(() => {
+        void go();
+      });
+    } else {
+      void go();
+    }
+  }
+
+  function flipTheme() {
+    const next: ThemeName =
+      document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    document.documentElement.style.colorScheme = next;
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+    setOpen(false);
+  }
 
   return (
-    <header className="site-header sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6">
-        <Link to="/" aria-label="Naat.si">
-          <NaatLogo size="md" />
+    <>
+      <header className="naat-dock" data-path={path}>
+        <Link to="/" aria-label="Naat.si" className="naat-mark">
+          <NaatMark className="h-7 w-7" />
         </Link>
-
-        <nav aria-label="Principal" className="hidden items-center gap-8 md:flex">
-          {nav}
-        </nav>
-
-        <div className="hidden items-center gap-2 md:flex">
-          <ThemeToggle />
-          <LocaleSwitch />
-          {account.isAdmin && (
-            <Button variant="ghost" size="icon" asChild title="Analytics">
-              <Link to="/admin/analytics" aria-label="Analytics">
-                <ShieldCheck className="h-4 w-4" />
-              </Link>
-            </Button>
-          )}
-          {accountLink}
-        </div>
-
-        <Button
-          variant="ghost"
-          size="icon"
+        <button type="button" className="naat-ask" onClick={() => setOpen(true)}>
+          <Search className="h-4 w-4" />
+          <span>{es ? "Preguntar" : "Ask"}</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <ThemeToggle />
+        {account.user ? (
+          <Link to="/account" className="naat-avatar" aria-label={es ? "Cuenta" : "Account"}>
+            {(account.displayName || account.user.email || "N").slice(0, 1).toUpperCase()}
+          </Link>
+        ) : (
+          <Link to="/auth" className="naat-enter">
+            {es ? "Entrar" : "Sign in"}
+          </Link>
+        )}
+        <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-label={t("nav.menu")}
-          aria-expanded={open}
-          className="md:hidden"
+          className="naat-menu"
+          aria-label={es ? "Menú" : "Menu"}
+          aria-expanded={menu}
+          onClick={() => setMenu(true)}
         >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
-      </div>
+          <Menu className="h-4 w-4" />
+        </button>
+      </header>
 
-      {open && (
-        <div className="border-t border-border bg-background px-4 py-4 md:hidden">
-          <nav aria-label="Mobile" className="flex flex-col gap-3" onClick={() => setOpen(false)}>
-            {nav}
+      {menu && (
+        <div
+          className="naat-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label={es ? "Menú" : "Menu"}
+        >
+          <button
+            type="button"
+            className="naat-sheet-close"
+            onClick={() => setMenu(false)}
+            aria-label={es ? "Cerrar" : "Close"}
+          >
+            <X />
+          </button>
+          <p className="naat-kicker">Naat</p>
+          <nav>
+            {pages.map((page) => (
+              <Link key={page.href} to={page.href} onClick={() => setMenu(false)}>
+                {es ? page.es : page.en}
+                <ArrowUpRight />
+              </Link>
+            ))}
+            {account.user && (
+              <Link to="/conversaciones" onClick={() => setMenu(false)}>
+                <History className="h-4 w-4" />
+                {es ? "Historial" : "History"}
+              </Link>
+            )}
           </nav>
-          <div className="mt-6 flex items-center justify-between" onClick={() => setOpen(false)}>
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <LocaleSwitch />
-            </div>
-            {accountLink}
+          <div className="naat-sheet-lang">
+            <button type="button" aria-pressed={locale === "es"} onClick={() => setLocale("es")}>
+              ES
+            </button>
+            <button type="button" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>
+              EN
+            </button>
           </div>
         </div>
       )}
-    </header>
+
+      {open && (
+        <div
+          className="naat-palette"
+          role="dialog"
+          aria-modal="true"
+          aria-label={es ? "Preguntar" : "Ask"}
+        >
+          <button
+            type="button"
+            className="naat-palette-backdrop"
+            aria-label={es ? "Cerrar" : "Close"}
+            onClick={() => setOpen(false)}
+          />
+          <form
+            className="naat-palette-panel"
+            onSubmit={(event) => {
+              event.preventDefault();
+              ask(query);
+            }}
+          >
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={es ? "Pregunta, página o tema…" : "Question, page, or theme…"}
+              aria-label={es ? "Buscar" : "Search"}
+            />
+            <ul>
+              {filtered.ideas.map((idea) => (
+                <li key={idea}>
+                  <button type="button" onClick={() => ask(idea)}>
+                    {idea}
+                  </button>
+                </li>
+              ))}
+              {filtered.links.map((page) => (
+                <li key={page.href}>
+                  <Link to={page.href} onClick={() => setOpen(false)}>
+                    {es ? page.es : page.en}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <button type="button" onClick={flipTheme}>
+                  {es ? "Cambiar tema" : "Switch theme"}
+                </button>
+              </li>
+            </ul>
+          </form>
+        </div>
+      )}
+    </>
   );
 }

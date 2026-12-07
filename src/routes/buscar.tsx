@@ -1,12 +1,13 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { AnswerView } from "@/components/naat/answer-view";
-import { Convergence } from "@/components/naat/convergence";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { AnswerColumn, AnswerFollowup } from "@/components/naat/answer-column";
+import { useAccount } from "@/components/naat/account-provider";
 import { SearchBox } from "@/components/naat/search-box";
-import { Button } from "@/components/ui/button";
+import { createConversation } from "@/lib/conversations.functions";
 import { useI18n } from "@/lib/i18n";
+import { publishShare } from "@/lib/naat/share.functions";
 import { useLiveAnswer } from "@/lib/naat/use-live-answer";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 export const Route = createFileRoute("/buscar")({
   staticData: { sitemap: false },
@@ -19,14 +20,12 @@ export const Route = createFileRoute("/buscar")({
       { title: "Resultados — Naat.si" },
       {
         name: "description",
-        content:
-          "Respuesta Naat con fuentes consultadas y las perspectivas de cada inteligencia artificial.",
+        content: "Respuesta de Naat con fuentes y la comparación entre modelos.",
       },
       { property: "og:title", content: "Resultados — Naat.si" },
       {
         property: "og:description",
-        content:
-          "Respuesta Naat con fuentes consultadas y las perspectivas de cada inteligencia artificial.",
+        content: "Respuesta de Naat con fuentes y la comparación entre modelos.",
       },
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },
@@ -41,118 +40,147 @@ function SearchResults() {
   const { t, locale } = useI18n();
   const es = locale === "es";
   const navigate = useNavigate();
-  const [draft, setDraft] = useState(q);
   const [followup, setFollowup] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [shareNote, setShareNote] = useState("");
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
   const live = useLiveAnswer(q, context, attempt);
+  const publish = useServerFn(publishShare);
+  const create = useServerFn(createConversation);
+  const account = useAccount();
   const asking = q.trim().length >= 3;
+  const prose = live.answer
+    ? [live.answer.headline, ...live.answer.paragraphs].filter(Boolean).join("\n\n")
+    : live.text.replace(/\n?AGREEMENT:\s*(high|partial|divergent)\s*$/i, "");
+  const related = asking
+    ? (es
+        ? [`Más sobre ${q.slice(0, 42)}`, "¿Qué fuentes faltan?", "¿En qué no coinciden?"]
+        : ["Tell me more", "Which sources are missing?", "Where do they disagree?"]
+      ).map((label) => ({
+        label,
+        onSelect: () => navigate({ to: "/buscar", search: { q: label, context: q } }),
+      }))
+    : [];
+
+  async function share() {
+    const answer = live.answer;
+    if (!answer) return;
+    try {
+      const result = await publish({ data: answer });
+      const url = `${window.location.origin}/c/${result.id}`;
+      setShareNote(url);
+      await navigator.clipboard.writeText(url);
+    } catch {
+      setShareNote(es ? "No se pudo compartir." : "Could not share.");
+    }
+  }
+
+  async function save() {
+    if (!account.user) {
+      await navigate({ to: "/auth" });
+      return;
+    }
+    const thread = await create();
+    await navigate({ to: "/conversaciones/$id", params: { id: thread.id }, search: { q } });
+  }
+
+  async function copy() {
+    const text = prose || q;
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareNote(es ? "Copiado." : "Copied.");
+    } catch {
+      setShareNote(es ? "No se pudo copiar." : "Could not copy.");
+    }
+  }
+
+  const errorCopy = /límite|429|demasiad/i.test(live.error)
+    ? es
+      ? "Hay demasiadas preguntas ahora. Espera un momento y vuelve a intentar."
+      : "Too many questions right now. Wait a moment and try again."
+    : /proveedor|Inténtalo de nuevo|No se pudo generar/.test(live.error)
+      ? live.error
+      : t("error.search.body");
 
   return (
-    <div className="results-layout mesa-results mx-auto px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <Button variant="link" asChild className="px-0 text-muted-foreground">
-          <Link to="/">
-            <ArrowLeft className="h-4 w-4" />
-            {es ? "Nueva búsqueda" : "New search"}
-          </Link>
-        </Button>
-        <span className="text-xs text-brand">
-          {es ? "NAAT / CONVERGENCIA" : "NAAT / CONVERGENCE"}
-        </span>
-      </div>
-      <div className="sticky top-[64px] z-30 -mx-4 bg-background/95 px-4 py-4 backdrop-blur-md sm:top-[72px] sm:-mx-6 sm:px-6">
+    <div className="answer-page">
+      {!asking && <h1 className="answer-question font-display">{es ? "Pregunta." : "Ask."}</h1>}
+      {asking && (
+        <AnswerColumn
+          question={q}
+          context={context}
+          prose={prose}
+          pending={live.status === "running" && !prose}
+          streaming={live.status === "running" && !!prose}
+          sources={live.answer?.sources ?? live.sources}
+          perspectives={live.answer?.perspectives ?? []}
+          keyPoints={live.answer?.keyPoints ?? []}
+          note={
+            shareNote ||
+            (offline
+              ? es
+                ? "Sin conexión. La respuesta esperará a que vuelva la red."
+                : "Offline. The answer will wait for the network."
+              : "")
+          }
+          actions={
+            <div className="naat-actions">
+              <button type="button" onClick={() => void copy()}>
+                {es ? "Copiar" : "Copy"}
+              </button>
+              <button type="button" onClick={() => void share()} disabled={!live.answer}>
+                {es ? "Compartir" : "Share"}
+              </button>
+              <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+                {es ? "Regenerar" : "Regenerate"}
+              </button>
+              <button type="button" onClick={() => void save()}>
+                {account.user
+                  ? es
+                    ? "Guardar"
+                    : "Save"
+                  : es
+                    ? "Entrar para guardar"
+                    : "Sign in to save"}
+              </button>
+            </div>
+          }
+          related={live.answer ? related : []}
+        />
+      )}
+      {live.status === "error" && (
+        <div className="answer-error" role="alert">
+          <p>{errorCopy}</p>
+          <button type="button" onClick={() => setAttempt((value) => value + 1)}>
+            {t("error.retry")}
+          </button>
+        </div>
+      )}
+      <AnswerFollowup>
         <SearchBox
-          value={draft}
-          onChange={setDraft}
-          onSubmit={(question) => navigate({ to: "/buscar", search: { q: question, context: "" } })}
+          value={followup}
+          onChange={setFollowup}
+          onSubmit={(question) => {
+            setFollowup("");
+            void navigate({
+              to: "/buscar",
+              search: { q: question, context: asking ? context || q : "" },
+            });
+          }}
           size="sm"
           busy={live.status === "running"}
         />
-      </div>
-
-      {!asking && (
-        <section className="py-16">
-          <p className="page-eyebrow">{es ? "EMPIEZA AQUÍ" : "START HERE"}</p>
-          <h1 className="text-3xl font-semibold">
-            {es ? "¿Qué quieres entender?" : "What would you like to understand?"}
-          </h1>
-          <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {(es
-              ? ["¿Cómo funciona la energía solar?", "¿Qué es la inflación en México?"]
-              : ["How does solar energy work?", "What is inflation in Mexico?"]
-            ).map((question) => (
-              <Button
-                variant="ghost"
-                key={question}
-                className="explore-question"
-                onClick={() => navigate({ to: "/buscar", search: { q: question, context: "" } })}
-              >
-                {question}
-                <ArrowUpRight className="h-4 w-4 shrink-0" />
-              </Button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {asking && (
-        <div className="mt-6">
-          {context && (
-            <p className="mb-4 border-l-2 border-brand pl-3 text-xs text-muted-foreground">
-              {es ? "En relación con" : "Following up on"}: {context}
-            </p>
-          )}
-          <h1 className="font-display text-2xl font-semibold leading-snug text-foreground sm:text-3xl">
-            {q}
-          </h1>
-          <div className="mt-6">
-            <Convergence live={live} />
-          </div>
-        </div>
-      )}
-
-      {live.status === "error" && (
-        <div className="mt-8 border-l-2 border-destructive py-2 pl-5">
-          <h2 className="font-display text-lg font-bold text-foreground">
-            {t("error.search.title")}
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {/proveedor|Inténtalo de nuevo|No se pudo generar/.test(live.error)
-              ? live.error
-              : t("error.search.body")}
-          </p>
-          <Button onClick={() => setAttempt((value) => value + 1)} className="mt-4 px-5">
-            {t("error.retry")}
-          </Button>
-        </div>
-      )}
-
-      {live.answer && (
-        <div className="mt-10">
-          <AnswerView answer={live.answer} />
-          <div className="mt-12 border-t border-border pt-8">
-            <h3 className="mb-4 font-display text-lg font-bold text-foreground">
-              {t("results.followup")}
-            </h3>
-            <SearchBox
-              value={followup}
-              onChange={setFollowup}
-              onSubmit={(question) => {
-                setFollowup("");
-                navigate({ to: "/buscar", search: { q: question, context: context || q } });
-                window.scrollTo({
-                  top: 0,
-                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                    ? "auto"
-                    : "smooth",
-                });
-              }}
-              size="lg"
-              busy={live.status === "running"}
-            />
-          </div>
-        </div>
-      )}
+      </AnswerFollowup>
     </div>
   );
 }
